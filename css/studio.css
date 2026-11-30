@@ -1,29 +1,25 @@
 /* ==========================================================================================
    BLACK POINT — STUDIO. Uses the home tokens (css/home.css) and css/tokens.css. One idea per section, driven by scroll.
-   The layouts for each window shape are the ones approved in test 2 (5.11.2026), written on the project's tokens;
-   the motion is Studio's own. What depends on the window is measured in js/studio.js fit() and init().
+   What depends on the window is measured in js/studio.js fit() and init().
    ========================================================================================== */
 
 .st {
 	--st-bar: calc(var(--header-inset) + var(--size-menu-h));      /* the bottom edge of the fixed menu */
-	/* a section label: under the logo and menu, 160 at 1440, and never less than 24 under the menu's bottom (user 21.11.2026:
-	   at 1024 × 768 it stood 2 under it, at 834 × 1194 11) */
+	/* a section label: under the logo and menu, 160 at 1440, and never less than 24 under the menu's bottom */
 	--st-label-top: max(5.5rem, calc(var(--u-width) * 160), calc(var(--header-inset) + var(--size-menu-h) + var(--space-5)));
-	/* a section label to its content (user 26.11.2026: one declared gap): 16 on every screen under How we work's rows and
-	   Our values' words (was 8–16 and 12); seen from the letters it is 20–22. The Manifesto's serif stands lower in its
-	   line, so its gap is smaller and runs the other way, 12 at 375 to 4 at 1440, to be seen as about 21 too (was 12: seen
-	   29 at 1440, 21 at 390) */
+	/* a section label to its content. The Manifesto's serif stands lower in its line, so its gap is smaller and runs the
+	   other way, 12 at 375 to 4 at 1440, so that it looks the same */
 	--label-gap: var(--space-4);
-	--label-gap-values: var(--space-5); /* Our values: a little more, 24 (user 26.11.2026: 16 was a touch tight there) */
+	--label-gap-values: var(--space-5); /* Our values: a little more, 24 */
 	--label-gap-serif: clamp(var(--space-1), calc(var(--space-3) - var(--ku) * 8), var(--space-3));
 }
 .st .caps { font-size: var(--fs-label); line-height: 1.5; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); }
 .st .display { font-family: var(--font-black); font-variation-settings: var(--fvs-black); font-weight: normal; text-transform: uppercase; line-height: 0.82; color: var(--white); }
-/* the section labels are h2 and the steps and values h3, for screen readers and Google (21.11.2026); they look exactly like the
-   spans they were: no heading look of their own, and any class rule wins over this one */
-/* only Studio's own sections: the shared Lisbon / Warsaw names are h2 too and keep their display type (fixed 24.11.2026) */
+/* the section labels are h2 and the steps and values h3, for screen readers and search engines; they look like plain text:
+   no heading look of their own, and any class rule wins over this one. Only Studio's own sections: the shared Lisbon /
+   Warsaw names are h2 too and keep their display type */
 :where(.st-hero, .st-how, .st-mf, .st-val, .st-cc) :is(h2, h3) { display: inline; margin: 0; font: inherit; font-variation-settings: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; }
-.st-pin { position: relative; height: 100vh; height: 100svh; overflow: hidden; } /* svh: the whole scene shows with the address bar in view (13.11.2026) */
+.st-pin { position: relative; height: 100vh; height: 100svh; overflow: hidden; } /* svh: the whole scene shows with the address bar in view */
 
 /* 01 THE OPENING — a dark sheet with a white word, multiplied over the photo: the word is a hole.
    fit() sizes and places the word: across the measure, or between the logo and the menu when the screen is low,
@@ -37,10 +33,9 @@
 
 /* 02 HOW WE WORK — always exactly one screen, with a margin below; rows move on transforms only. Three layouts by the
    window's shape (js/studio.js hwMode()): "indent" the picture with its indent and the text beside it, "column" (tall and
-   square windows, phones) the picture across the measure and the text under it, "side" (phones held sideways; before
-   24.11.2026 also low and very wide computer windows) the list on the left with the text opening under its row and the
-   picture on the right.
-   The cut of the client list: at width 50 / weight 900 the counters close up and the words stop reading */
+   square windows, phones) the picture across the measure and the text under it, "side" (phones held sideways) the list on
+   the left with the text opening under its row and the picture on the right.
+   The rows use the 60 / 700 cut: at 50 / 900 the counters close up and the words stop reading */
 .hw-label { position: absolute; z-index: 2; left: var(--gutter); top: var(--st-label-top); }
 .hw-row { position: absolute; left: 0; right: 0; top: 0; padding: 0 var(--gutter); will-change: transform; }
 .hw-word { display: flex; gap: calc(0.5rem + var(--ku) * 24); align-items: baseline; font-family: var(--font-bold); font-variation-settings: var(--fvs-bold); text-transform: uppercase; line-height: var(--lh-display); font-size: var(--hw-size); opacity: 0.38; white-space: nowrap; } /* gap 8 → 32 */
@@ -56,30 +51,22 @@
 .hw[data-mode="side"] .hw-body { display: block; will-change: auto; padding-top: var(--space-1); padding-bottom: max(var(--space-6), calc(var(--u) * 48)); } /* the text hangs from its row, the next row stands apart */
 .hw[data-mode="side"] .hw-body p { min-width: 0; will-change: clip-path; }
 .hw[data-mode="side"] .hw-body figure { position: absolute; top: 0; margin: 0; will-change: clip-path; }
-/* The change between steps, to compare (?anim=a | b | c | d, js/studio.js ANIM; without it as above). a and d: one frame
-   for all the pictures, under the rows; the rows' own pictures keep their place in a and step aside in d */
+/* The change between steps (js/studio.js ANIM "b"): only the picture is clipped, the text fades (TEXT_FX).
+   .hw-one is the single frame of ANIM "a" and "d", which the page does not render */
 .hw-one { display: none; position: absolute; left: 0; top: 0; margin: 0; overflow: hidden; border-radius: 6px; will-change: transform; }
 .hw-one img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; will-change: opacity, transform; }
-.hw[data-anim="a"] .hw-one, .hw[data-anim="d"] .hw-one { display: block; }
-.hw[data-anim="a"] .hw-body figure { visibility: hidden; }
-.hw[data-anim="d"] .hw-body figure { display: none; }
-.hw[data-anim="a"] .hw-body, .hw[data-anim="d"] .hw-body { will-change: auto; }
-.hw[data-anim="a"] .hw-body p, .hw[data-anim="d"] .hw-body p, .hw[data-anim="b"] .hw-body p { will-change: opacity; }
-.hw[data-anim="b"] .hw-body img, .hw[data-anim="c"] .hw-body img { will-change: transform; }
-.hw[data-anim="b"] .hw-body { will-change: auto; } /* b clips the picture only, the text fades (?text, js/studio.js) */
+.hw[data-anim="b"] .hw-body p { will-change: opacity; }
+.hw[data-anim="b"] .hw-body img { will-change: transform; }
+.hw[data-anim="b"] .hw-body { will-change: auto; }
 .hw[data-anim="b"] .hw-body figure { will-change: clip-path; }
 .hw[data-anim="b"] .hw-body p { will-change: opacity, transform; }
-.hw[data-anim="c"] .hw-body { will-change: transform, clip-path; }
 
-/* 03 MANIFESTO — the sentence and the strip are one group. The free height goes first into the gap between them, up to
-   half the difference of the window's width and height: on a wide screen the text stands at the top and the strip at
-   the bottom, on a tall one the group stands in the middle with a small gap */
-/* (user 19.11.2026, from the subagent's version C) the layout decides the gap: the group's free height goes into it up to
-   --mf-gap, the rest above and below. Wide windows: it fills (as space-between), never more than 256; tall ones: 96 → 48
-   from the scale, the group in the middle as before. Never under 24 → 48 (a line of text; was 8 → 32, 14 at 844 × 390) */
+/* 03 MANIFESTO — the sentence and the strip are one group, and the layout decides the gap between them: the group's free
+   height goes into it up to --mf-gap, the rest above and below. Wide windows: it fills (as space-between), never more
+   than 256; tall ones: 96 → 48 from the scale, the group in the middle. Never under one line of text (24 → 48) */
 .mf-in {
 	--mf-gap: max(clamp(3rem, calc(var(--u) * 96), 6rem), min(calc((var(--pw) - 100vh) / 2), var(--space-13)));
-	/* the Manifesto keeps the window's width for its kept frame; the sentence and the strip stay in the composition (1920, 24.11.2026) */
+	/* the Manifesto keeps the window's width for its kept frame; the sentence and the strip stay in the composition */
 	position: absolute; inset: 0 var(--side); z-index: 3; padding-inline: var(--gutter);
 	display: grid; grid-template-columns: minmax(0, 1fr);
 	grid-template-rows: minmax(var(--st-label-top), 1fr) auto minmax(clamp(var(--space-5), calc(var(--u) * 48), var(--space-7)), var(--mf-gap)) auto minmax(max(1rem, calc(var(--u-width) * 64)), 1fr);
@@ -100,32 +87,32 @@
 
 /* 04 VALUES — the words in fixed rows, at 60 / 700 (readable on a phone too). fit() picks the size from the window's shape
    (a taller window gets larger words) and the fewest rows in which every word still fits with its picture open */
-/* the label and the words: one group in the middle, the label --label-gap-values (24) above the words (12 until 26.11.2026) (js/studio.js fitValues() sets --val-head
-   = label + 12 and --vd-h = the words' height; user 21.11.2026) */
+/* the label and the words: one group in the middle, the label --label-gap-values above the words (js/studio.js
+   fitValues() sets --val-head = the label and its gap, and --vd-h = the words' height) */
 .val-label { position: absolute; z-index: 3; left: var(--gutter); top: calc(50% - (var(--val-head, 30px) + var(--vd-h, 0px)) / 2); }
-.vd-text { position: absolute; z-index: 2; left: var(--gutter); right: var(--gutter); top: calc(50% + var(--val-head, 30px) / 2); display: grid; font-size: 6rem; transform: translateY(-50%); font-family: var(--font-bold); font-variation-settings: var(--fvs-bold); line-height: var(--lh-display); letter-spacing: 0; /* like the chapter words in the same cut (user 21.11.2026; was -0.008em) */ font-weight: normal; text-transform: uppercase; color: var(--white); }
-.vd-row { display: flex; align-items: baseline; /* the picture sits on the letters' baseline (user 18.11.2026; was centred in the row) */ gap: max(0.75rem, calc(0.75rem + var(--ku) * 12)); white-space: nowrap; } /* word → picture → word 12 → 24 (scale, card 12, user 18.11.2026; was 0.17em = 13.08 / 24.48); fitValues() reads it */
+.vd-text { position: absolute; z-index: 2; left: var(--gutter); right: var(--gutter); top: calc(50% + var(--val-head, 30px) / 2); display: grid; font-size: 6rem; transform: translateY(-50%); font-family: var(--font-bold); font-variation-settings: var(--fvs-bold); line-height: var(--lh-display); letter-spacing: 0; font-weight: normal; text-transform: uppercase; color: var(--white); }
+.vd-row { display: flex; align-items: baseline; /* the picture sits on the letters' baseline */ gap: max(0.75rem, calc(0.75rem + var(--ku) * 12)); white-space: nowrap; } /* word → picture → word 12 → 24; fitValues() reads it */
 .vd-word { opacity: 0.2; will-change: opacity; }
-.vd-pic { display: block; flex: none; width: 0; height: 0.68em; height: 1cap; /* as tall as the capitals, from their top to the baseline, at every window (user 18.11.2026; was 0.74em, centred) */ overflow: hidden; border-radius: 6px; will-change: width; }
+.vd-pic { display: block; flex: none; width: 0; height: 0.68em; height: 1cap; /* as tall as the capitals, from their top to the baseline */ overflow: hidden; border-radius: 6px; will-change: width; }
 .vd-pic img { display: block; width: 1.3em; height: 100%; object-fit: cover; }
 /* the text grows with the words; its top edge stays put whatever the length: two lines' room is kept above the bottom margin */
-.vd-desc { --vd-desc: var(--fs-lead); /* 16 → 20, text-20 (card 13, user 18.11.2026; was 0.14 × the words' size = 20.16 at 1440) */ position: absolute; z-index: 3; left: var(--gutter); top: calc(100% - max(1rem, calc(var(--u) * 60)) - var(--vd-desc) * 2.7); width: min(24em, 100% - 2 * var(--gutter)); margin: 0; font-size: var(--vd-desc); line-height: var(--lh-text); }
+.vd-desc { --vd-desc: var(--fs-lead); /* 16 → 20 */ position: absolute; z-index: 3; left: var(--gutter); top: calc(100% - max(1rem, calc(var(--u) * 60)) - var(--vd-desc) * 2.7); width: min(24em, 100% - 2 * var(--gutter)); margin: 0; font-size: var(--vd-desc); line-height: var(--lh-text); }
 
 /* 05 CLIENTS — the credits roll in a window under the menu; the count stands below it, or beside it on a wide screen */
 .cc-pin { position: relative; height: 100vh; height: 100svh; overflow: hidden; }
 .cc-in { position: absolute; inset: var(--st-bar) var(--gutter) 0; display: flex; flex-direction: column-reverse; }
-.cc-count { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0 0.75rem; padding-bottom: var(--space-5); } /* number → caption 12 everywhere (user 18.11.2026; was 16) */
-.cc-num { font-size: clamp(3rem, calc(var(--u) * 144), 9rem); font-variant-numeric: tabular-nums; } /* 144 at 1440, 48 on phones (scale, card 04, user 18.11.2026; was 56) */
-.cc-count .caps { padding-bottom: var(--space-2); } /* 8 (card 14, user 18.11.2026; was 0.6em = 7.2) */
+.cc-count { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0 0.75rem; padding-bottom: var(--space-5); } /* number → caption 12 */
+.cc-num { font-size: clamp(3rem, calc(var(--u) * 144), 9rem); font-variant-numeric: tabular-nums; } /* 144 at 1440, 48 on phones */
+.cc-count .caps { padding-bottom: var(--space-2); }
 .cc-view { position: relative; flex: 1 1 0; min-height: 0; overflow: hidden; container-type: inline-size; -webkit-mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent); mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent); }
 .cc-roll { position: absolute; top: 0; left: 0; right: 0; will-change: transform; }
 .cc-row { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 1.5rem; padding: 0.75rem 0; color: rgba(255, 255, 255, 0.2); transition: color 0.35s; }
-.cc-row b { font-family: var(--font-bold); font-variation-settings: var(--fvs-bold); font-weight: normal; text-transform: uppercase; font-size: clamp(2.5rem, calc(var(--u) * 48), 3.5rem); line-height: var(--lh-display); /* Figma Display/48 Name like the Team names: 48 at 1440, 40 on phones (was 32, 16.11.2026) */ }
+.cc-row b { font-family: var(--font-bold); font-variation-settings: var(--fvs-bold); font-weight: normal; text-transform: uppercase; font-size: clamp(2.5rem, calc(var(--u) * 48), 3.5rem); line-height: var(--lh-display); /* like the Team names: 48 at 1440, 40 on phones */ }
 .cc-row span { font-size: var(--fs-label); letter-spacing: 0.08em; text-transform: uppercase; }
 .cc-row span:nth-child(2) { display: none; }
 .cc-row span:last-child { text-align: right; }
 .cc-row.on { color: var(--white); }
-.cc-row.on span { color: var(--white); } /* the whole lit row in white (user 26.11.2026; the names and years were --accent) */
+.cc-row.on span { color: var(--white); } /* the whole lit row in white */
 /* who shot for them, when the list has room for it */
 @container (min-width: 34rem) {
 	.cc-row { grid-template-columns: 1.5fr 1fr 7rem; }
@@ -135,8 +122,7 @@
 	.cc-in { inset: 0 var(--gutter); display: grid; grid-template-columns: 31.9% minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
 	.cc-count { grid-column: 1; grid-row: 1; align-self: start; padding: var(--st-label-top) 1.5rem 0 0; }
 	.cc-view { grid-column: 2; grid-row: 1; margin-top: calc(var(--st-bar) + var(--space-4)); }
-	/* the lit row stands on the count's line, near the top of the list: the fade above ends where it starts (js/studio.js
-	   clients() sets --cc-fade; 24.11.2026, was 22% with the lit row in the middle) */
+	/* the fade above the list ends where the lit row starts when js/studio.js clients() sets --cc-fade; 22 % otherwise */
 	.cc-view { -webkit-mask-image: linear-gradient(transparent, #000 var(--cc-fade, 22%), #000 78%, transparent); mask-image: linear-gradient(transparent, #000 var(--cc-fade, 22%), #000 78%, transparent); }
 }
 

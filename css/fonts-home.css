@@ -1,6 +1,5 @@
-/* Home's Google Fonts CSS (50..60), copied 13.11.2026 with the files in fonts/ so the page needs no other server. Anybody, Archivo,
-   Instrument Sans: SIL Open Font License. Since 14.11.2026 the addresses point to fonts/sub/: the same fonts with only the characters,
-   widths and weights the site uses (docs/testy/czcionki.py; 172 -> 60 KB before the first photograph). The originals stay in fonts/. */
+/* Home's fonts: as css/fonts.css, with Anybody limited to widths 50..60, the smaller subset that loads before the first
+   photograph. Self-hosted, SIL Open Font License; fonts/sub/ holds the subsets, the full files stay in fonts/. */
 /* vietnamese */
 @font-face {
   font-family: 'Anybody';

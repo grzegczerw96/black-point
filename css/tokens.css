@@ -1,17 +1,16 @@
 /* ==========================================================================================
-   BLACK POINT — TOKENS. One file for every page, with the same names as the Figma variables
-   (each variable's "Code syntax" in Figma gives its name here, e.g. layout/col → --gutter).
+   BLACK POINT — TOKENS. One file for every page; the comments give each token's name in the design
+   file's variables (e.g. layout/col → --gutter).
 
    How a size is written:
    - Fixed values (the spacing scale, radii) in rem: 1rem = 16px.
-   - Fluid sizes (type, gaps, pictures) grow with the window: --u is one Figma pixel, so a Figma value N at 1440 is
+   - Fluid sizes (type, gaps, pictures) grow with the window: --u is one design pixel, so a design value N at 1440 is
      calc(var(--u) * N), with a lower and an upper limit (clamp, max, min). js/site.js sets --u (SIZE UNIT): the
      smaller of window width / frame width and window height / frame height, the frame picked by the window's shape
      (desktop 1440 × 900, tablet upright 834 × 1080, phone 375 × 812) and blended between shapes, so nothing jumps.
-     At 1440 × 900 and at 375 × 812 it is 100vw / 1440, so they give the values of the Figma modes 1440 and 375.
+     At 1440 × 900 and at 375 × 812 it is 100vw / 1440, so they give the design's 1440 and 375 values.
    - Positions and widths of the grid follow the width alone: --u-width, the margin and the gutter.
-   - A token that the code does not use yet is not written here: it is added, with its own rule,
-     when the page that uses it is built. The list of Figma tokens is in docs/figma-design-system.md.
+   - Only tokens the code uses are written here.
    Load order on every page: style.css, tokens.css, then the page's own CSS.
    ========================================================================================== */
 
@@ -34,7 +33,7 @@
 	--film-fade-top: rgba(0, 0, 0, 0.62);            /* color/film-fade-top */
 	--film-fade-bottom: rgba(0, 0, 0, 0.72);         /* color/film-fade-bottom */
 
-	/* SPACING SCALE — space/1 … space/13: 4, 8, 12, 16, 24, 32, 48, 64, 96, 128, 160, 192, 256 (192 and 256 added 18.11.2026) */
+	/* SPACING SCALE — space/1 … space/13: 4, 8, 12, 16, 24, 32, 48, 64, 96, 128, 160, 192, 256 */
 	--space-1: 0.25rem;
 	--space-2: 0.5rem;
 	--space-3: 0.75rem;
@@ -55,8 +54,8 @@
 	--radius-full: 999px;
 
 	/* GRID */
-	--u: calc(var(--pw) / 1440);  /* one Figma pixel; js/site.js replaces it with the size unit (this is only its first value) */
-	/* one Figma pixel of the width: the grid only. The width is the composition's (--pw, css/style.css): it stops at 1920 */
+	--u: calc(var(--pw) / 1440);  /* one design pixel; js/site.js replaces it with the size unit (this is only its first value) */
+	/* one design pixel of the width: the grid only. The width is the composition's (--pw, css/style.css): it stops at 1920 */
 	--u-width: calc(var(--pw) / 1440);
 	--margin: clamp(1rem, calc(var(--u-width) * 32), 2rem);                       /* layout/margin: 16 → 32 */
 	/* layout/col: the margin up to 768, then it opens evenly to one grid column at 1440 and follows the column from there */
@@ -74,17 +73,17 @@
 	--fs-lead: clamp(1rem, calc(var(--u) * 20), 2rem);                            /* font/text-20: 16 → 20 */
 	--fs-addr: clamp(1.25rem, calc(var(--u) * 24), 2.5rem);                       /* font/text-24: 20 → 24 */
 
-	/* LINE HEIGHT AND THE GAP INSIDE A GROUP (decision 11.11.2026) */
+	/* LINE HEIGHT AND THE GAP INSIDE A GROUP */
 	--lh-text: 1.3;                                                               /* text to read: the same on every screen */
 	/* inside a group (a picture and its text, a label and its lines): never less than one line of text, so the lines of a
 	   paragraph always stand closer to each other than the paragraph to its picture */
 	--gap-tight: max(var(--space-4), calc(var(--u) * 32));                        /* 16 → 32 */
 	/* between two groups (a caption and its link): at least 24, so on a phone too it reads clearly larger than the 8 inside a group */
 	--gap-group: max(var(--space-5), calc(var(--u) * 32));                        /* 24 → 32 */
-	/* display type: about 85% on every screen (CLAUDE.md scale, decision 15.11.2026: no 100% or 72% left) */
+	/* display type: about 85% on every screen */
 	--lh-display: 0.85;
 
-	/* FROM THE PHONE VALUE TO THE DESKTOP VALUE (15.11.2026): a value on the scale at 375 and at 1440, fluid between.
+	/* FROM THE PHONE VALUE TO THE DESKTOP VALUE: a value on the scale at 375 and at 1440, fluid between.
 	   calc(A + var(--ku) * (B - A)) gives A at 375 × 812 and B at 1440 × 900 (size unit), --kw does the same with the width
 	   alone (grid). A plain calc(var(--u) * B) lands off the scale at 375 (48 → 12.5, 32 → 8.33). */
 	--ku: calc((var(--u) - 0.2604167px) / 0.7395833);                             /* 0 at 375, 1px at 1440 */
@@ -97,7 +96,7 @@
 	/* SECTIONS SHARED BY EVERY PAGE (Lisbon and Warsaw, Get in touch and the footer) */
 	--layout-top: max(8rem, calc(var(--u-width) * 160));                                /* layout/top: 128 → 160, room under the logo and menu */
 	--layout-grid-gap: calc(0.75rem + var(--kw) * 36);                                /* layout/grid-gap: between the contact columns, 12 → 48 */
-	--layout-label-gap: var(--space-3);                                            /* layout/label-gap: 12 under a label (scale, card 10, user 18.11.2026; was 0.9 × 12 = 10.8) */
+	--layout-label-gap: var(--space-3);                                            /* layout/label-gap: 12 under a label */
 	--layout-foot-bottom: calc(0.75rem + var(--kw) * 36);                               /* layout/foot-bottom: 12 → 48 */
 	--size-disc: max(7.7rem, min(calc(var(--u) * 160), calc(var(--u-width) * 160))); /* size/disc: the Get in touch circle, beside a word that fills the row, so never larger than the width allows; on phones fitAll() sizes it */
 }

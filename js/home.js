@@ -14,23 +14,12 @@ const holdAt = i => OPEN + i * STEP + STEP / 2 // middle of photographer i's tur
 
 let sceneTl = null
 
-// UNDER THE NAMES: the user chose c, a darker shade over the whole photo (13.11.2026), on every window. On phones the other
-// two stay to compare: ?tlo=a gradient from the names' side, ?tlo=b blur + the old 55% shade; ?tlo=c or ?tlo=0 back to c.
-// The choice stays for the tab (sessionStorage), like ?scroll= in site.js
-;(() => {
-	let v = new URLSearchParams(location.search).get("tlo")
-	try { if (/^[abc0]$/.test(v || "")) sessionStorage.setItem("bp-tlo", v); else v = sessionStorage.getItem("bp-tlo") } catch (e) {}
-	if (/^[ab]$/.test(v || "")) document.documentElement.dataset.tlo = v
-})()
-
 boot({
 	lazyLate: true, // the studios' photographs wait until the pinned scene has pushed them five screens down (site.js fitPics)
 	render() {
-		// one stacked photo per photographer; the first is the hero frame. Where the page's first screen made it already
-		// (window.FIRST, home-lab.html), it stays and the others follow it
-		const ready = window.FIRST && $(".frame-in img"), html = people.map((p, i) => `<img ${i ? "data-later" : 'fetchpriority="high" data-pic'}="${imageFor(theme, p.name)}"${photoPos(theme, imageFor(theme, p.name))} alt="">`)
-		if (ready) { $$(".frame-in img").slice(1).forEach(im => im.remove()); ready.insertAdjacentHTML("afterend", html.slice(1).join("")) }
-		else $(".frame-in").innerHTML = html.join("")
+		// one stacked photo per photographer; the first is the hero frame
+		const html = people.map((p, i) => `<img ${i ? "data-later" : 'fetchpriority="high" data-pic'}="${imageFor(theme, p.name)}"${photoPos(theme, imageFor(theme, p.name))} alt="">`)
+		$(".frame-in").innerHTML = html.join("")
 		$(".h-intro ul").innerHTML = people.map((p, i) => `
 			<li><h2><a class="f-50" href="${profileUrl(p)}" data-index="${i}">
 				<span class="hero-split chars">${p.name}</span>
@@ -38,8 +27,8 @@ boot({
 			</a></h2></li>`).join("")
 	},
 	fit() {
-		// "WE PHOTOGRAPH" is 665 wide in the 1440 × 900 frame (144 on the scale); on wide, short windows the height decides,
-		// as it does for the photo frame, or the title runs under the photo. "IN MONO." shares its size
+		// "WE PHOTOGRAPH" is 665 wide at 1440 × 900 (144 on the scale); on wide, short windows the height decides,
+		// as it does for the photo frame, or the title would run under the photo. "IN MONO." shares its size
 		const [l1, l2] = $$(".hero-title .hl")
 		const floor = 443 // 96 on the scale: the size where the phone and desktop layouts meet, so nothing jumps between them
 		// and never taller than the room under the logo (css/home.css --fit-h): title + photo + gaps stay clear of it
@@ -49,8 +38,8 @@ boot({
 		l2.style.fontSize = l1.style.fontSize
 		const layer = l2.closest(".hero-layer"), title = parseFloat(l1.style.fontSize)
 		layer.style.setProperty("--mono", title + "px") // the lead stands on "In mono."'s line (css)
-		// the lead only where it stays a quiet note: the title at least 5 times its size (user 18.11.2026: on phones held
-		// sideways the title shrinks, the lead keeps its 16 and the two stop looking in proportion; 3.1–3.6 there, 5.8+ elsewhere)
+		// the lead shows only where it stays a quiet note, with the title at least 5 times its size (on phones held
+		// sideways the title shrinks while the lead keeps its 16 px, and the two fall out of proportion)
 		layer.dataset.lead = title >= 5 * parseFloat(getComputedStyle($(".hero-lead")).fontSize) ? "on" : "off"
 	},
 	// the list lives inside the pinned scene: "team" jumps to the first photographer's turn
@@ -72,8 +61,7 @@ function scene(split, signal) {
 
 	// the frame rectangle at rest, resolved from the CSS custom properties (--frame-w / -h / -y)
 	const frameSize = () => { const p = document.createElement("div"); p.style.cssText = "position:absolute;width:var(--frame-w);height:var(--frame-h)"; section.appendChild(p); const r = [p.offsetWidth, p.offsetHeight]; p.remove(); return r }
-	// measured once per task (14.11.2026): clipAtRest, zoomAtRest and zoomOrigin each asked for it, and every measure forced
-	// the page to lay out again
+	// measured once per task: clipAtRest, zoomAtRest and zoomOrigin all need it, and each measurement forces a layout
 	let measured = null
 	const rect = () => {
 		if (measured) return measured
@@ -89,19 +77,13 @@ function scene(split, signal) {
 	const zoomAtRest = () => { const r = rect(); return Math.max(r.w / r.vw, r.h / (2 * Math.min(r.cy, r.vh - r.cy))) }
 	const zoomOrigin = () => { const r = rect(); return `50% ${(r.cy / r.vh) * 100}%` }
 
-	// INTRO on load: title letters rise while the photo emerges from the page's own background colour. Where the page's
-	// first screen plays it without GSAP (window.FIRST, home-lab.html), only the frame is set here, to the same values
+	// INTRO on load: title letters rise while the photo emerges from the page's own background colour
 	gsap.set(frame, { clipPath: clipAtRest })
 	gsap.set(zoom, { scale: zoomAtRest, transformOrigin: zoomOrigin })
-	// the list and the scene wait for the end of this entrance (trial, 14.11.2026; site.js init, rest.after)
+	// the list and the scene wait for the end of this entrance (site.js init, rest.after)
 	let entered
 	const after = new Promise(r => { entered = r })
-	if (window.FIRST) {
-		entered()
-		fitAll()
-		if (ctx.rebuilt) window.FIRST.finish()
-		imgs[0].decode().catch(() => {}).then(() => { if (!signal.aborted) fitPics($(".frame-in"), "later") })
-	} else intro(split, signal, imgs, entered)
+	intro(split, signal, imgs, entered)
 	// the list and the scrubbed scene are not on the first screen: site.js runs them a task later on a fresh load (TBT)
 	const rest = () => sceneRest(split, signal, { section, frame, zoom, shade, imgs, hoverImg, l1, l2, items, links, ball, capWork, capLink, clipAtRest, zoomAtRest })
 	rest.after = after
@@ -109,9 +91,8 @@ function scene(split, signal) {
 }
 
 function intro(split, signal, imgs, entered) {
-	// split into lines too, as in the original (lines, chars): the line is the mask (css .hero-title .line). Without it the
-	// letters' first frames, squashed to a hairline 30% above their place, showed as a thin bar over the title while the
-	// photograph was still loading (24.11.2026, seen after a hard refresh: the entrance then starts after the page's fade-in)
+	// split into lines too: the line is the mask (css .hero-title .line). Without it the letters' first frames, squashed
+	// to a hairline 30 % above their place, would show as a thin bar over the title while the photograph still loads
 	const heroChars = split(".hero-title .hl", { type: "lines, chars", linesClass: "line", charsClass: "char" })
 	fitAll() // split letters lose kerning: re-fit
 	const lead = split(".hero-lead", { type: "lines", linesClass: "line" })
@@ -127,10 +108,8 @@ function intro(split, signal, imgs, entered) {
 	// the lead is cut into lines only for its entrance: afterwards it is plain text again, so it re-wraps when the window
 	// changes. A window change during the entrance finishes it at once, and a page rebuilt after one starts finished
 	intro.eventCallback("onComplete", () => { lead.revert(); entered() })
-	// the other eleven frames come once the first is on screen, so on a slow connection they do not share it (13.11.2026:
-	// PageSpeed on a phone, the first frame 7.4 s with all twelve at once). Since 14.11 they wait for the opening's first
-	// frame, not for the first photo's decode: started a moment before it, they still counted towards the first frame in
-	// PageSpeed (7.4 s in 2 of 6 runs)
+	// the other eleven frames are requested only after the opening's first frame has been painted, so on a slow
+	// connection they do not compete with the first photograph (Largest Contentful Paint)
 	const later = () => { if (!signal.aborted) fitPics($(".frame-in"), "later") }
 	if (ctx.rebuilt) { intro.progress(1); later() }
 	else Promise.race([imgs[0].decode().catch(() => {}), new Promise(r => setTimeout(r, 1200))]).then(() => {
@@ -143,7 +122,7 @@ function intro(split, signal, imgs, entered) {
 
 // the rest of the scene: the list, the scrubbed opening, the hover previews
 function sceneRest(split, signal, { section, frame, zoom, shade, imgs, hoverImg, l1, l2, items, links, ball, capWork, capLink, clipAtRest, zoomAtRest }) {
-	// LIST: names grow from their top edge (as in the original), the dot and caption follow
+	// LIST: names grow from their top edge, the dot and caption follow
 	const nameSplit = split(".h-intro .hero-split.chars", { type: "lines, words, chars", linesClass: "line", wordsClass: "word", charsClass: "char" })
 	gsap.set(nameSplit.chars, { transformOrigin: "top left", y: "-30%", scaleY: 0 })
 	const hovers = links.map(a => {
@@ -151,7 +130,7 @@ function sceneRest(split, signal, { section, frame, zoom, shade, imgs, hoverImg,
 		gsap.set(s.chars, { transformOrigin: "left bottom", scaleY: 0 })
 		return s.chars
 	})
-	// each name's own letters: the name on stage folds them away under its accent letters (show, as the original's hover)
+	// each name's own letters: the name on stage folds them away under its accent letters (show)
 	const names = links.map(a => $$(".hero-split .char", a)), owner = new Map()
 	names.forEach((cs, i) => cs.forEach(c => owner.set(c, i)))
 	let shown = -1, onStage = 0, hovering = -1
@@ -163,15 +142,15 @@ function sceneRest(split, signal, { section, frame, zoom, shade, imgs, hoverImg,
 	arrive.from(".team-cap p > span, .cap-link", { yPercent: 110, opacity: 0, duration: 0.8, stagger: 0.06, ease: "expo.out" }, 0.3)
 
 	// who is on stage: the active name turns accent letter by letter, the dot slides to it,
-	// the caption (the project only since 13.11.2026: the "01 / 12 — name" label is gone) rolls to the new line
+	// the caption (the photographer's project) rolls to the new line
 	const caption = i => `${people[i].work[0].title} · ${people[i].work[0].client} · ${people[i].work[0].year}`
 	const show = i => {
 		if (i === shown) return
 		const prev = shown
 		shown = i
 		items.forEach((li, k) => li.classList.toggle("on", k === i))
-		// as the original's list hover (opositivefilms.com/directors, 24.11.2026): the name's own letters fold up into the top of
-		// their line while the accent letters grow from the bottom; leaving, the reverse. All 0.5 s, expo, 0.1 s across the letters
+		// the name's own letters fold up into the top of their line while the accent letters grow from the bottom;
+		// leaving, the reverse
 		const fold = { stagger: { amount: 0.1 }, duration: 0.5, ease: "expo" }
 		if (prev > -1) {
 			gsap.to(names[prev], { yPercent: 0, scaleY: 1, ...fold, overwrite: "auto" })
@@ -194,15 +173,16 @@ function sceneRest(split, signal, { section, frame, zoom, shade, imgs, hoverImg,
 	// otherwise freeze it in pixels at the first move and leave it off its place after a window change
 	gsap.set(ball, { xPercent: -100, x: 0 })
 	show(0)
-	// the names now also size with the window's height, and a height change does not rebuild the page: keep the dot on its name
+	// the names also size with the window's height, and a height-only change on a phone does not rebuild the page:
+	// keep the dot on its name
 	window.addEventListener("resize", () => gsap.set(ball, { y: items[shown].offsetTop + (items[shown].offsetHeight - ball.offsetHeight) / 2 }), { signal })
 
 	// SCRUBBED SCENE — pinned for the whole run
 	let listIn = false
 	// where the scene comes to rest: the start and the middle of each photographer's turn
 	const points = [0, ...people.map((p, i) => holdAt(i) / sceneLength)]
-	// on touch the move decides (version A, 13.11.2026): a move down finishes to the next photographer, a move up to the one
-	// before, however short. The wheel keeps the nearer point. The direction is measured from where the finger came down,
+	// On touch the direction of the move decides: a move down snaps to the next photographer, a move up to the previous
+	// one, however short. The wheel keeps the nearest point. The direction is measured from where the finger came down,
 	// not from the last frame: on the first move the address bar hides and pulls the page back a little, which reads as up
 	let touchY = null
 	window.addEventListener("touchstart", () => { touchY = window.scrollY }, { signal, passive: true })

@@ -1,5 +1,5 @@
-// BLACK POINT — CONTACT. The shared chrome and sections live in site.js; this file is the opening film
-// (cut A of lab-contact.html): chapter cards, nature shots, the story told in subtitles.
+// BLACK POINT — CONTACT. The shared chrome and sections live in site.js; this file is the opening film:
+// chapter cards, nature shots, the story told in subtitles.
 
 // CONTENT /////////////////////////////////////////////////////////////////////////////////////////////////
 const IMG = id => `img/film/${id}.jpg`

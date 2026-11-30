@@ -1,5 +1,5 @@
-/* Studio's Instrument Serif (the manifesto), from Google Fonts like css/fonts.css (SIL Open Font License), local files.
-   Since 14.11.2026 from fonts/sub/: only the characters the site uses (docs/testy/czcionki.py). */
+/* Studio's Instrument Serif (the Manifesto), self-hosted like css/fonts.css (SIL Open Font License); a subset in fonts/sub/
+   with only the characters the site uses. */
 /* latin-ext */
 @font-face {
   font-family: 'Instrument Serif';

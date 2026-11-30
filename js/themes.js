@@ -1,91 +1,20 @@
-// 10 PROPOZYCJI TEMATYCZNYCH /////////////////////////////////////////////////////////////////////////////////
-// Each theme mirrors the original page's text budget:
-//   brand  ~10 chars   (O POSITIVE)
-//   title  ~9 chars    (DIRECTORS)
-//   nav    5 items     (Directors, Creative, About, Press, Contact)
-//   roster 12 names    (11–16 chars each)
-//   description ~140 chars
-// `accent` replaces the original #F93434, `seed` feeds the placeholder images (swap `img` for real files).
+// SITE CONTENT: the Black Point theme (brand, roster, profiles, projects) and the helpers that derive each
+// photographer's pictures and profile from it. site.js picks the theme by its id.
 
 const themes = [
-    {
-        id: "halo",
-        brand: "HALO STUDIO",
-        title: "Shooters",
-        accent: "#FF4D2E",
-        seed: "halo",
-        nav: ["Shooters", "Stills", "Studio", "Journal", "Contact"],
-        description: "Meet the photographers of Halo Studio. Explore editorial and campaign work from image makers shaping fashion, light and portraiture.",
-        roster: ["Ava Lindqvist", "Noah Brennan", "Ines Marchetti", "Theo Halvorsen", "Lena Fischer", "Oskar Wilhelmsen", "Clara Montague", "Jonas Pike", "Marco Ferrante", "Ruby Ashworth", "Felix Dragomir", "Yara Castellano"]
-    },
-    {
-        id: "monolith",
-        brand: "MONOLITH",
-        title: "Architects",
-        accent: "#D4FF3A",
-        seed: "monolith",
-        nav: ["Architects", "Projects", "Practice", "Awards", "Contact"],
-        description: "Meet the architects of Monolith. Explore houses, towers and public spaces from a practice shaping concrete, timber and quiet cities.",
-        roster: ["Erik Sandvik", "Hana Okamura", "Pablo Ibarrola", "Sofie Kristen", "Liam Dorsey", "Valentina Orsini", "Matteo Galbiati", "Ida Lorentz", "Tomasz Wierzba", "Nadia Haddad", "Kasper Vedel", "Rhea Lindholm"]
-    },
-    {
-        id: "lowtide",
-        brand: "LOW TIDE",
-        title: "Producers",
-        // night-blue photo set → warm accent for contrast on hover; P key / switcher cycles the palettes
-        accent: "#FF9A3C",
-        bg: "#0B0E14",
-        panel: "#1A1F2B",
-        palettes: [
-            { name: "Sodium", accent: "#FF9A3C", bg: "#0B0E14", panel: "#1A1F2B" },
-            { name: "Ice", accent: "#9FE3FF", bg: "#080B12", panel: "#161C28" },
-            { name: "Coral", accent: "#FF5E5B", bg: "#0D0F16", panel: "#1C1F2A" },
-            { name: "Acid", accent: "#D6FF4A", bg: "#0A0C10", panel: "#1A1D24" }
-        ],
-        seed: "lowtide",
-        // Unsplash (free Unsplash License), curated for one cinematic blue-hour grade
-        images: [
-            "photo-1580935727530-99e8732bc21e",
-            "photo-1621623207386-54450400f7cb",
-            "photo-1608459410902-3d4661574e7a",
-            "photo-1730304539413-02706e6705db",
-            "photo-1569315888779-22ceb4303f35",
-            "photo-1673131891738-3c38bb62b89c",
-            "photo-1600119692901-94e8b7d2eacd",
-            "photo-1648801750597-fb1e25967af3",
-            "photo-1543868519-fc5437bc63fe",
-            "photo-1730875646247-86a25efbdcba",
-            "photo-1502056618377-f15b18d813b7",
-            "photo-1547133133-8544d10b9ae6"
-        ],
-        nav: ["Producers", "Releases", "Label", "News", "Contact"],
-        description: "Meet the producers of Low Tide Records. Explore albums, remixes and scores from studio minds shaping club culture and modern soul.",
-        roster: ["Kai Morrison", "Dina Volkova", "Elliot Stroud", "Mara Quinlan", "Joe Rafferty", "Benedikt Lorenz", "Simone Akintola", "Remy Vance", "Juno Takahashi", "Otis Fairbank", "Lucia Bergström", "Sami Harrington"]
-    },
-    {
-        id: "saltember",
-        brand: "SALT EMBER",
-        title: "Kitchens",
-        accent: "#FF7A1A",
-        seed: "ember",
-        nav: ["Kitchens", "Menus", "Story", "Events", "Booking"],
-        description: "Meet the kitchens of Salt Ember. Explore fire-led restaurants from chefs shaping seasonal cooking, open flames and long shared tables.",
-        roster: ["Brasa Norte", "Ember Room", "Casa Fumo", "Salt Cellar", "Oak & Ash", "Little Charcoal", "Mercado Brasa", "Hearth No.9", "Smoke Garden", "Fire Island", "Tavern Cinder", "Ember Counter"]
-    },
     {
         id: "blackpoint",
         brand: "BLACK POINT",
         title: "Photographers",
         accent: "#E8DCC4",
-        // bronze title (picked in Figma): white names on it 3.58:1, it on the background 5.23:1 —
-        // the same relationship as the original red, so no extra contrast treatment is needed.
+        // bronze title: white names on it 3.58:1, it on the background 5.23:1
         titleColor: "#99855D",
         seed: "anchor",
         grayscale: true,
         nav: ["Our team", "Projects", "Studio", "Contact"],
-        // where the menu links go on this site (empty = stay on the listing)
+        // where the menu links go
         navLinks: ["team.html", "projects.html", "studio.html", "contact.html"],
-        // body type from the Figma file; display type stays Anybody
+        // body type; display type stays Anybody
         fontBody: '"Instrument Sans", "General Sans", "Helvetica Neue", Arial, sans-serif',
         // all photos live in the project (img/team, img/work; authors in img/CREDITS.md)
         localPhotos: true,
@@ -115,7 +44,7 @@ const themes = [
         },
         description: "Meet the photographers of Black Point. Explore portraits, campaigns and quiet documentary work from image makers shaping light in mono.",
         roster: ["Rex Calloway", "Nina Sorrento", "Dex Margolin", "Vera Kowalska", "Ash Delgado", "Bartholomew Kane", "Lola Vandermeer", "Ivo Ruskin", "Mila Petrović", "Zane Holloway", "Greta Lindmark", "Cyrus Abernathy"],
-        // PROFILE PAGES (click a name). One entry per roster name, same order. Clients are fictional.
+        // PROFILE PAGES: one entry per roster name, same order. Clients are fictional.
         profile: {
             role: "Photographer",
             back: "Home",
@@ -152,56 +81,6 @@ const themes = [
                 { title: "High Ground", client: "Ciudad Norte", year: 2025, line: "Two weeks around one volcano, on film whenever the budget allowed. Sun, ash and a lot of grain." }
             ]
         }
-    },
-    {
-        id: "vanta",
-        brand: "VANTA",
-        title: "Faces",
-        accent: "#FF4FA3",
-        seed: "vanta",
-        nav: ["Faces", "Women", "Men", "Agency", "Contact"],
-        description: "Meet the faces of Vanta Models. Explore runway, beauty and campaign portfolios from new talent shaping the look of fashion right now.",
-        roster: ["Amara Okafor", "Lucas Mercier", "Freya Holmberg", "Dante Romano", "Saskia Veld", "Anouk Vermeulen", "Elodie Fontaine", "Kenji Arata", "Bianca Leclerc", "Iris Novotná", "Malik Desrosiers", "Signe Rasmussen"]
-    },
-    {
-        id: "pixelforge",
-        brand: "PIXEL FORGE",
-        title: "Animators",
-        accent: "#7B5CFF",
-        seed: "forge",
-        nav: ["Animators", "Motion", "Studio", "Lab", "Contact"],
-        description: "Meet the animators of Pixel Forge. Explore 3D, 2D and motion design from artists shaping title sequences, games and brand worlds.",
-        roster: ["Leo Fitzgerald", "Mina Sato", "Arturo Benítez", "Paula Strand", "Owen Becker", "Ottilie Marchand", "Kiran Bhatt", "Nils Ekdahl", "Rosa Villaverde", "Hugo Lambert", "Tilda Rosenqvist", "Emil Kaczmarek"]
-    },
-    {
-        id: "roastritual",
-        brand: "ROAST RITUAL",
-        title: "Origins",
-        accent: "#D79A4E",
-        seed: "roast",
-        nav: ["Origins", "Roastery", "Brewing", "Wholesale", "Contact"],
-        description: "Meet the origins of Roast Ritual. Explore single estate coffees from farmers shaping flavour at altitude, roasted slowly in small batches.",
-        roster: ["Ethiopia Guji", "Kenya Nyeri AA", "Colombia Huila", "Brazil Cerrado", "Rwanda Huye", "Guatemala Antigua", "Tanzania Mbeya", "Peru Cajamarca", "Burundi Kayanza", "Yemen Haraz", "Panama Boquete", "Honduras Marcala"]
-    },
-    {
-        id: "apexgarage",
-        brand: "APEX GARAGE",
-        title: "Drivers",
-        accent: "#FFD400",
-        seed: "apex",
-        nav: ["Drivers", "Machines", "Team", "Calendar", "Contact"],
-        description: "Meet the drivers of Apex Garage. Explore endurance, rally and circuit seasons from racers shaping speed, grip and late braking points.",
-        roster: ["Max Hollander", "Rui Fontes", "Kimi Lahtinen", "Jack Ostrowski", "Toni Ricci", "Alessandro Vitti", "Sebastian Krüger", "Niko Valli", "Lars Engström", "Mateo Saldana", "Charlie Whitcombe", "Elena Barrichi"]
-    },
-    {
-        id: "loudmouth",
-        brand: "LOUD MOUTH",
-        title: "Comedians",
-        accent: "#FF2E63",
-        seed: "loud",
-        nav: ["Comedians", "Shows", "Club", "Podcast", "Tickets"],
-        description: "Meet the comedians of Loud Mouth Club. Explore specials and late shows from stand-up comics shaping sharp jokes and awkward silences.",
-        roster: ["Benny Marlowe", "Tess Harrigan", "Gus Pemberton", "Holly Dunmore", "Abe Kowalski", "Priscilla Duarte", "Reggie Ballard", "Nell Sparks", "Murray Quint", "Dora Feldman", "Wendell Okonkwo", "Fiona McCready"]
     }
 ]
 
@@ -230,8 +109,8 @@ function galleryImage(theme, name, k, w, h) {
     return `https://picsum.photos/seed/${theme.seed}-${slug(name)}-w${k}/${w}/${h}${g}`
 }
 
-// Curated Unsplash photos when a theme lists `images` (one per roster name, same order);
-// otherwise seeded picsum placeholders so every name always gets the same picture.
+// A photographer's main picture: theme.photos where it is set, else img/team/<slug>.jpg (localPhotos). The remote
+// branches below are fallbacks for a theme without local photos; seeded, so every name always gets the same picture.
 function imageFor(theme, name, w = 1920, h = 1080) {
     const i = theme.roster.indexOf(name)
     if (theme.photos && theme.photos[name]) return theme.photos[name]

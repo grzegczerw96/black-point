@@ -1,8 +1,8 @@
 // BLACK POINT — PROFILE. One photographer: profile.html?p=first-last. The shared chrome and the page lifecycle live in
-// site.js (boot, the size unit, the rebuild after a window change); this file is the page itself. The motion is the one
-// the profile had in index.html (js/app.js): the name rises, the card turns in, the backdrop clears from a blur; the card
-// tilts the other way as the hero leaves; the row of work moves sideways while its section is pinned (touch screens
-// swipe it); "next photographer" swings the sheets in and the next person's page grows out of them, without a reload.
+// site.js (boot, the size unit, the rebuild after a window change); this file is the page itself. The name rises, the
+// card turns in, the backdrop clears from a blur; the card tilts the other way as the hero leaves; the row of work moves
+// sideways while its section is pinned (touch screens swipe it); "next photographer" swings the sheets in and the next
+// person's page grows out of them, without a reload.
 
 // CONTENT /////////////////////////////////////////////////////////////////////////////////////////////////
 const ROSTER = theme.roster
@@ -75,7 +75,7 @@ function renderProfile() {
 	$("#hero").innerHTML = `
 			<div class="pf-card"><figure><img data-pic="${cover}" fetchpriority="high" alt="${pr.name}"></figure></div>
 			<h1 class="hero-split chars pf-name">${words[0]}<br>${words.slice(1).join(" ")}</h1>`
-	// on a phone About opens with the photographer's portrait, as on Team (stock pictures for now, img/portraits/CREDITS.md)
+	// on a phone About opens with the photographer's portrait, as on Team (stock pictures, img/portraits/CREDITS.md)
 	$("#bio").innerHTML = `${phone ? `
 			<figure class="pf-portrait pf-in"><img data-pic="img/portraits/${slug(pr.name)}.jpg" alt="${pr.name}"></figure>` : ""}
 			<span class="pf-label pf-small pf-in">About</span>
@@ -123,9 +123,8 @@ function renderProfile() {
 }
 const titleCaseBrand = () => theme.brand.toLowerCase().replace(/(^|\s)\S/g, m => m.toUpperCase())
 
-// THE PHONE HERO (chosen by the user 12.11.2026 in Figma, "Hero B"): a larger card and the name as one group in the middle
-// of the room under the menu (the "← Home" link above it was removed, user 24.11.2026); the first line of the name lies on
-// the foot of the card, in front of it
+// THE PHONE HERO: a larger card and the name as one group in the middle of the room under the menu; the first line of
+// the name lies on the foot of the card, in front of it
 function phoneHero() {
 	const card = $(".pf-card"), name = $(".pf-name"), W = innerWidth
 	const gap = Math.max(16, 32 * u()) // --gap-tight
@@ -156,12 +155,12 @@ function hero(split, fresh) {
 	if (pfMode() === "phone") phoneHero()
 	gsap.set(name.chars, { transformOrigin: "top left", y: "-30%", scaleY: 0 })
 	gsap.set(".pf-card figure", { rotate: -15, scale: 0.8, opacity: 0 })
-	if (smoother && fresh) smoother.paused(true) // the visitor waits for the entrance, as before
+	if (smoother && fresh) smoother.paused(true) // no scrolling until the entrance is nearly done
 
 	const tl = gsap.timeline()
 	tl.to(name.chars, { duration: dur(1.5), stagger: { amount: dur(0.2) }, scaleY: 1, y: 0, ease: customEase })
 	tl.to(".pf-card figure", { rotate: turned, scale: 1, opacity: 1, duration: dur(1), ease: "power4" }, "-=" + dur(0.8))
-	// the same moment the "← Home" link used to finish fading in (removed 24.11.2026)
+	// shortly before the card has settled: scrolling is released and the scroll-driven motion starts
 	tl.call(() => {
 		if (smoother) smoother.paused(false)
 		// the card tilts the other way as the hero scrolls out; it does not drift, or the hero's edge would cut it
@@ -200,8 +199,8 @@ function gallery(signal) {
 	gsap.to(track, { x: () => -travel(), ease: "none", scrollTrigger: { trigger: "#work", start: "top top", end: () => "+=" + travel(), pin: true, scrub: true, invalidateOnRefresh: true } })
 }
 
-// letters swap to the bronze copy on hover; no cursor, no second copy. The white letters fold up out of the box
-// (-30%: at -22% their squashed feet stayed in it as a white strip above the bronze name)
+// letters swap to the bronze copy on hover. The white letters fold up out of the box by 30 % (at 22 % their squashed
+// feet would stay inside it as a white strip above the bronze name)
 function doubleHover(split, signal) {
 	if (!isDesktop()) return gsap.set("#smooth-content .double-hover span:nth-of-type(2)", { display: "none" })
 	$$("#smooth-content .double-hover").forEach(dh => {

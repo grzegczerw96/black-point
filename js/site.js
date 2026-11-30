@@ -1,5 +1,5 @@
-// BLACK POINT — shared by every page of the site: the chrome (logo, menu, page transition), the studios and
-// contact sections, and the page lifecycle. A page script calls boot({ render, fit, init, scrollTo }).
+// BLACK POINT — shared by every page: the chrome (logo, menu, page transition), the studios and contact sections,
+// and the page lifecycle. A page script calls boot({ render, fit, init, scrollTo }).
 
 gsap.registerPlugin(ScrollTrigger, ScrollSmoother, SplitText, CustomEase)
 gsap.config({ nullTargetWarn: false })
@@ -9,9 +9,8 @@ const customEase = CustomEase.create("custom", "M0,0 C0.25,0 0.288,-0.004 0.404,
 const isMobile = () => /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || matchMedia("(hover: none) and (pointer: coarse)").matches
 const isDesktop = () => !isMobile() && window.innerWidth > 1024
 const isSmall = () => window.innerWidth <= 768
-// WIDE WINDOWS (user 24.11.2026): the composition stops growing at 1920 and stands in the middle of the window (css/style.css
-// --page-max). pageW() is the composition's width: use it wherever a size or a place followed the window's width. Full-screen
-// photographs still fill the window. pageSide() is the empty band on each side (the page without its scrollbar)
+// The composition stops growing at PAGE_MAX and is centred (css/style.css --page-max). Sizes and positions use pageW(),
+// never the raw window width; only full-screen photographs fill the window. pageSide() is the empty band on each side.
 const PAGE_MAX = 1920
 const pageW = () => Math.min(window.innerWidth, PAGE_MAX)
 const pageSide = () => Math.max(0, (document.documentElement.clientWidth - PAGE_MAX) / 2)
@@ -20,16 +19,11 @@ const $ = (s, el = document) => el.querySelector(s)
 const $$ = (s, el = document) => [...el.querySelectorAll(s)]
 
 // SIZE UNIT /////////////////////////////////////////////////////////////////////////////////////////////////
-// --u in css/tokens.css and u() here: one Figma pixel, the unit of every size (type, gaps, pictures). It is the smaller
-// of two ratios, window width to the width of a reference frame and window height to its height, so a tall, empty
-// screen gets larger type and a low one smaller. The window's shape picks the frame, not its width alone:
-//   desktop 1440 × 900, tablet held upright 834 × 1080 (an assumption, from Hvera), phone 375 × 812.
-// Each frame says what one unit is at its own size: 1 on the desktop and on the tablet (the tablet frame shows the
-// desktop sizes), 375 / 1440 on the phone (the phone is the 1440 design scaled down, its sizes held by the rem limits).
-// Between the shapes the frames blend over a band of aspect ratios (smoothstep), so no size ever jumps. A window counts
-// as a tablet only when it is also wide enough: a phone whose browser bars make the window squat stays a phone.
-// At 1440 × 900 and 375 × 812 the unit is exactly what 100vw / 1440 gave before.
-// The grid (--margin, --gutter, measure()) and the logo and menu still follow the width alone.
+// --u (css/tokens.css) and u(): one design pixel, the unit of type, gaps and pictures. It is the smaller of the
+// width and height ratios to a design frame picked by the window's shape (desktop 1440 × 900, upright tablet
+// 834 × 1080, phone 375 × 812), so a tall screen gets larger type and a low one smaller. The phone frame is the 1440
+// design scaled down (its sizes are held by rem limits). Frames blend over a band of aspect ratios (smoothstep), so
+// no size jumps; a squat window counts as a tablet only when it is also wide enough. The grid follows the width alone.
 const FRAMES = { phone: [375, 812, 375 / 1440], tablet: [834, 1080, 1], desktop: [1440, 900, 1] },
 	PHONE_TO_TABLET = [0.48, 0.69], TABLET_TO_DESKTOP = [0.85, 1.25], // aspect ratio W / H
 	TABLET_WIDTH = [480, 600], UNIT_LIMITS = [0.2, 2]
@@ -63,11 +57,8 @@ const localTarget = href => {
 }
 
 // SHARED SECTIONS ///////////////////////////////////////////////////////////////////////////////////////////
-// the deer stands at the bottom of its picture (ears at 53.5 % of its height): the frame shows the picture's lower part,
-// so the deer stands higher (user 26.11.2026), but never so low that a wide frame cuts the ears off (the hovered frame,
-// user 26.11.2026: 50% 100% did). max(): 85 % of the room, or the picture's top edge at 48 % of its height (the picture
-// is 1000 × 1300, so 48 % of its height is 62.4 % of the frame's width, cqw: .city figure is a container, css/home.css);
-// a tall frame (phones) shows the whole height either way
+// The Lisbon photograph is 1000 × 1300 with the subject low in it: max() shows its lower part (85 %) but never so low
+// that a wide frame cuts off the top of the subject (48 % of the image height = 62.4 % of the frame width, in cqw)
 const STUDIOS_HTML = `
 	<div class="studios-frame">
 		<a class="city" href="https://maps.google.com/?q=Rua+das+Flores+28,+Lisbon" target="_blank" rel="noopener" data-tz="Europe/Lisbon">
@@ -138,16 +129,15 @@ const CONTACT_HTML = cta => `
 	</div>`
 
 function render() {
-	// logo: first letter plays the original "O"
+	// logo: one element per letter, so the scroll animation can keep the first letter and fold the rest away
 	$("#logo").innerHTML = [...theme.brand].map((c, i) => c === " " ? `<i class="space"></i>` : `<i${i === 0 ? ' class="letter-first"' : ""}>${c}</i>`).join("")
 	$("#logo").setAttribute("href", here === "home.html" ? "#top" : "home.html")
-	// the logo shows only in its own type (25.11.2026, the user's screen recording: on a first visit it came in the
-	// fallback type and changed to Archivo a moment later). Its type is not preloaded (13.11.2026, the first paint), so
-	// it waits for it here, at most 2 s; css/style.css fades it in
+	// The logo's font is not preloaded (it would delay the first paint), so the logo stays hidden until the font is in,
+	// at most 2 s, and never flashes in the fallback font; css/style.css fades it in
 	const logoIn = () => $("#logo").classList.add("ready")
 	if (document.fonts?.load) Promise.race([document.fonts.load('800 20px "Archivo"', theme.brand), new Promise(r => setTimeout(r, 2000))]).then(logoIn, logoIn)
 	else logoIn()
-	// nav: four big links, as in the original menu; the page you are on is dimmed
+	// nav: four large links; the current page is dimmed
 	$("#navigation > div").innerHTML = NAV.map(([n, href], i) => `
 		<a data-pos="${i}" class="page-link f-140${href === here ? " active" : ""}" href="${href}" aria-label="${n}"><span>${n}</span><span aria-hidden="true">${n}</span></a>`).join("")
 	const studiosEl = $('[data-include="studios"]'), contactEl = $('[data-include="contact"]')
@@ -163,19 +153,18 @@ function fitWidth(el, width, basePx = 100) {
 	const w = el.scrollWidth
 	el.style.fontSize = (basePx * width / w) + "px"
 }
-const u = () => sizeUnit // one Figma pixel of the reference frame (SIZE UNIT, top of this file)
-// the width between the page margins (--gutter in css/home.css, the same formula)
+const u = () => sizeUnit // one design pixel (SIZE UNIT, top of this file)
+// the width between the page margins (the same formula as --gutter in css/tokens.css)
 const measure = () => {
 	const W = pageW(), margin = Math.min(32, Math.max(16, W / 45))
 	return W - 2 * Math.max(margin, Math.min(W * 64 / 1440, W * 0.07 - 36.8))
 }
 
-// LIGHTER PHOTOGRAPHS (13.11.2026). docs/testy/obrazy.py makes AVIF and WebP copies of every photograph at a few widths
-// in img/opt/ and lists them in img/opt/sizes.js (a page that wants them loads it before this file). pic(src, px) gives
-// the smallest copy at least px pixels wide in the best format this browser shows, or the original JPG where there are no
-// copies. boot() finds the format before the page is made. A size on screen becomes pixels with density(): on a 1× screen
-// a copy only as wide as the picture looked softer than the large JPG made small by the browser (measured 13.11 on 4
-// photographs: 85% of the edge contrast), so it gets a copy half as wide again (95–99%)
+// RESPONSIVE PHOTOGRAPHS ////////////////////////////////////////////////////////////////////////////////////
+// img/opt/ holds AVIF and WebP copies of every photograph at several widths, listed in img/opt/sizes.js (IMG_SIZES).
+// pic(src, px) returns the smallest copy at least px wide in the best format the browser decodes, or the source JPG.
+// boot() detects the format before the page is rendered. density() never goes below 1.5: on 1× screens a copy exactly
+// as wide as its box looks visibly softer than a larger image scaled down by the browser.
 const PHOTO_SIZES = typeof IMG_SIZES === "undefined" ? {} : IMG_SIZES
 let imgFmt = ""
 const imgFormat = (() => {
@@ -191,11 +180,10 @@ function pic(src, px = Infinity) {
 	const w = s[2].find(w => w >= px) || s[0]
 	return src.replace(/^img\//, "img/opt/").replace(/\.jpg$/, `-${w}.${imgFmt}`)
 }
-// Pictures written as <img data-pic="img/…jpg"> get the copy their box needs, measured right after the page is made, so
-// they are asked for as early as a plain src was: the larger of the box's width and its height times the photograph's
-// proportion (object-fit: cover), times density(). A box with no size yet counts as the window. A page that makes
-// pictures later (the next photographer on a profile) calls it again. Another key leaves pictures for later: Home's
-// intro asks for its other frames only once the first is in (data-later, fitPics(root, "later"))
+// <img data-pic="img/…jpg"> gets the copy its box needs, measured right after render, so it is requested as early as a
+// plain src would be: the larger of the box's width and its height × the photograph's aspect (object-fit: cover), times
+// density(). A box with no size yet counts as the window. Pages that add pictures later call it again; another key
+// defers a group of pictures (Home loads its other frames only after the first, data-later / fitPics(root, "later")).
 function fitPics(root = document, key = "pic") {
 	$$(`img[data-${key}]`, root).forEach(im => {
 		const src = im.dataset[key], r = picRatio(src)
@@ -203,18 +191,16 @@ function fitPics(root = document, key = "pic") {
 		if (w < 2 || h < 2) { w = window.innerWidth; h = window.innerHeight }
 		delete im.dataset[key]
 		const url = cut(im, src, w, h) || pic(src, (r ? Math.max(w, h * r) : w) * density())
-		// a page may hold its lazy pictures until its layout is final (Home, lazyLate, 14.11.2026): before the pinned scene
-		// makes its room, the studios stand one screen below the top, so the browser fetched them with the first photograph
-		// (113 KB of the 482 KB that came before it in Lighthouse on a phone). Measured here as before, given out in init()
+		// page.lazyLate holds lazy pictures until the layout is final: before a pinned scene adds its scroll length, the
+		// sections below it sit one screen down and the browser would fetch them together with the first photograph
 		if (key === "pic" && page.lazyLate && im.loading === "lazy") im.dataset.held = url
 		else im.src = url
 	})
 }
-// UPRIGHT CUTS (14.11.2026). A wide photograph that fills an upright box shows only its middle, yet the whole file came:
-// Home's first photograph on a phone, 105 KB for the 28% of its width on screen. Where docs/testy/obrazy.py has written
-// cuts of the middle at full height (the 4th entry in sizes.js: their widths), the box gets the narrowest one that still
-// covers it, with 4% to spare. Only where the picture on screen stays the same to the pixel: the box crops the sides
-// (object-fit: cover), around the middle, and would have taken the full-size copy anyway, so the scale is the same
+// Upright crops: a wide photograph in an upright cover box shows only its middle. Where sizes.js lists centre crops at
+// full height (4th entry: their widths), the box gets the narrowest crop that still covers it with 4 % to spare. Only
+// used where the result is pixel-identical: object-fit cover, centred horizontally, and the full-size copy would have
+// been chosen anyway (same scale).
 function cut(im, src, w, h) {
 	const s = PHOTO_SIZES[src]
 	if (!s || !s[3] || !imgFmt || s[2].some(x => x >= h * s[0] / s[1] * density() && x < s[0])) return ""
@@ -224,7 +210,7 @@ function cut(im, src, w, h) {
 	return cw ? src.replace(/^img\//, "img/opt/").replace(/\.jpg$/, `-cut${cw}.${imgFmt}`) : ""
 }
 const releasePics = () => $$("img[data-held]").forEach(im => { im.src = im.dataset.held; delete im.dataset.held })
-const picRatio = src => (PHOTO_SIZES[src] ? PHOTO_SIZES[src][0] / PHOTO_SIZES[src][1] : 0) // width / height of the original, known before it loads
+const picRatio = src => (PHOTO_SIZES[src] ? PHOTO_SIZES[src][0] / PHOTO_SIZES[src][1] : 0) // width / height of the source file, known before it loads
 // a photograph fetched before it is needed, once per file; resolves when it can be shown at once
 const fetched = new Map()
 function preload(url, priority = "auto") {
@@ -236,8 +222,8 @@ function preload(url, priority = "auto") {
 	}
 	return fetched.get(url)
 }
-// photographs wanted later, fetched two at a time after the page has loaded, so they never hold up what is on screen.
-// preload() with "high" takes one out of the queue at once (a click)
+// photographs wanted later, fetched two at a time after the page has loaded so they never compete with what is on
+// screen; preload(url, "high") skips the queue (e.g. on a click)
 const later = []
 let laterBusy = 0
 function preloadLater(urls) {
@@ -259,14 +245,14 @@ function fitAll() {
 	const cta = $(".cta span"), disc = $(".cta-disc")
 	if (!cta) return
 	if (isSmall()) {
-		// on a phone the word and its button share one line: the disc stands as tall as the letters
+		// on a phone the word and its button share one line: the disc is as tall as the letters
 		const GAP = 12, DISC = 0.74
 		cta.style.fontSize = "100px"
 		const size = (measure() - GAP) / (cta.scrollWidth / 100 + DISC)
 		cta.style.fontSize = size + "px"
 		disc.style.width = size * DISC + "px"
 	} else {
-		// the word fills the row beside the disc; the gap opens from the phone's 12 at 768 to 72 at 1440, where the word is 1080 wide
+		// the word fills the row beside the disc; the gap grows from 12 at 768 to 72 at 1440
 		disc.style.width = ""
 		fitWidth(cta, measure() - disc.offsetWidth - Math.min(72 * u(), 12 + (pageW() - 768) * 60 / 672))
 	}
@@ -289,15 +275,9 @@ function clocks() {
 // PAGE ///////////////////////////////////////////////////////////////////////////////////////////////////
 let page = {}, ctx = null, smoother = null
 let touchScroll = null // the script that scrolls the page on touch screens (init), not the one inside ScrollSmoother
-// how the page glides on after the finger lifts, to compare on a phone (13.11.2026): ?scroll=a | b | c in the address,
-// remembered for the tab, so every page then scrolls the same way. momentum: seconds the glide lasts (its length
-// grows with it); c is the browser's own scrolling, without the script
+// how the page glides on after the finger lifts; momentum: seconds the glide lasts (its length grows with it).
+// The site uses b; a is a longer glide, c (null) leaves touch scrolling to the browser
 const TOUCH_FEEL = { a: { momentum: 2.8 }, b: { momentum: 1.2 }, c: null }
-const touchFeel = () => {
-	let v = new URLSearchParams(location.search).get("scroll")
-	try { if (v in TOUCH_FEEL) sessionStorage.setItem("bp-scroll", v); else v = sessionStorage.getItem("bp-scroll") } catch (e) {}
-	return v in TOUCH_FEEL ? v : "b" // b chosen by the user on the phone, 13.11.2026
-}
 
 function scrollToTarget(target) {
 	finishStart?.()
@@ -331,10 +311,10 @@ function init(rebuilt = false) {
 	if (!isMobile() && window.innerWidth > 768) {
 		smoother = ScrollSmoother.create({ wrapper: "#smooth-wrapper", content: "#smooth-content", smooth: 1, effects: true, normalizeScroll: true })
 	}
-	// touch screens (13.11.2026, as in Hvera): the page scrolls by the script, not by the browser. Measured on a phone:
-	// with the browser's own scrolling a pinned scene comes in 11–71 px too far and springs back, and the address bar
-	// changes the window's height. The cost: the address bar stays in view. Full-screen scenes use svh to match
-	const feel = TOUCH_FEEL[touchFeel()]
+	// On touch screens the page is scrolled by the script, not by the browser: with native scrolling a pinned scene
+	// overshoots and springs back, and the address bar keeps changing the window height. The cost is that the address
+	// bar stays in view; full-screen scenes use svh to match.
+	const feel = TOUCH_FEEL.b
 	if (!smoother && feel && ScrollTrigger.isTouch === 1 && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
 		// allowNestedScroll: a row that swipes sideways keeps its own scrolling
 		touchScroll = ScrollTrigger.normalizeScroll({ allowNestedScroll: true, momentum: feel.momentum })
@@ -344,9 +324,9 @@ function init(rebuilt = false) {
 
 	const split = (target, vars) => { const s = new SplitText(target, vars); ctx.splits.push(s); return s }
 
-	// a page may hand back the part of its start that the first screen does not need (Home, 14.11.2026): on a fresh load
-	// it runs a task later with the shared sections, so the start is two shorter tasks instead of one long one (TBT in
-	// PageSpeed). A page rebuilt after a window change does it all at once, so it settles in place as before
+	// A page may return the part of its start that the first screen does not need. On a fresh load it runs in a later
+	// task together with the shared sections, splitting one long task into two (lower Total Blocking Time). A rebuilt
+	// page runs everything at once so it settles in place.
 	const rest = page.init?.(split, signal)
 	let menuReady = false
 	const shared = () => {
@@ -364,11 +344,10 @@ function init(rebuilt = false) {
 	if (rebuilt) { rest(); return shared() }
 	const later = fn => setTimeout(() => { if (!signal.aborted) fn() })
 	if (!rest.after) return later(() => { rest(); later(shared) })
-	// TRIAL (14.11.2026, Home). The rest of the start waits for the first screen's entrance (rest.after) instead of running
-	// before it: GSAP holds an entrance back while frames come late, so the first photograph showed only after all of this
-	// work (PageSpeed on a phone: 1.3–2.3 s of real time, Speed Index 2.9–4.3 s). A touch, a key, the wheel or a scroll
-	// that comes sooner gets it at once, in one go, before the page answers; so does a jump to a section (finishStart)
-	// the menu does not wait: with the mouse it opens when the pointer comes over its button, and no event tells that late
+	// With rest.after the rest waits for the first screen's entrance to finish: GSAP delays a tween while frames arrive
+	// late, so running this work first would hold back the first photograph. Any input (touch, key, wheel, scroll) or a
+	// jump to a section (finishStart) runs it at once, before the page responds.
+	// The menu is set up immediately: with a mouse it opens on hover, and no event announces that in advance.
 	menu(signal)
 	menuReady = true
 	let started = false
@@ -402,8 +381,8 @@ function keepPlace() {
 	// measured where you see it (smooth scrolling's effects move sections off their layout place); the screen follows
 	// a scroll one frame later, so settleAt() repeats this for a few frames until it holds
 	const docTop = e => e.getBoundingClientRect().top - contentTag.getBoundingClientRect().top
-	// a scene pinned in one layout only (13.11.2026, as in bez-odswiezania/okno.js; the profile pins its row of work on a
-	// computer, not on a phone): without its pin in the new layout, go to the same share of the section
+	// a scene pinned in one layout only (e.g. the profile pins its row of work on desktop, not on a phone): without its
+	// pin in the new layout, go to the same share of the section
 	const share = (trigger, p) => trigger.isConnected && setScroll(docTop(trigger) + p * Math.max(0, trigger.offsetHeight - window.innerHeight))
 	const pin = ScrollTrigger.getAll().find(s => s.pin && s.isActive)
 	if (pin) {
@@ -421,7 +400,7 @@ function keepPlace() {
 		if (st) {
 			const trigger = st.trigger, past = getScroll() - st.end
 			// exactly at the scene's first pixel the spacer is on top too, but the scene has not run yet: keep its progress
-			// (12.11.2026: before, the page jumped back by the scene's length, to the top of the profile)
+			// (otherwise the page would jump back by the scene's length)
 			const p = past < 0 && st.end > st.start ? Math.max(0, (getScroll() - st.start) / (st.end - st.start)) : null
 			return () => {
 				const n = ScrollTrigger.getAll().find(s => s.pin && s.trigger === trigger)
@@ -506,8 +485,6 @@ function ctaHover(split, signal) {
 	a.addEventListener("mouseenter", () => {
 		// the white letters fold up against the top edge and out of the clipped box; the entrance above grew
 		// them from the baseline, so the origin has to move first or a white strip stays across the word
-		// timing as the original's footer "Get in touch" (opositivefilms.com, textDoubleHover): 0.6 s, power3, 0.1 s across the
-		// letters (was 0.15 until 24.11.2026)
 		gsap.set(cur.chars, { transformOrigin: "0% 0%" })
 		gsap.to(cur.chars, { yPercent: -22, scaleY: 0.2, stagger: { amount: 0.1 }, duration: 0.6, ease: "power3", overwrite: true })
 		gsap.to(nxt.chars, { yPercent: 0, scaleY: 1, stagger: { amount: 0.1 }, duration: 0.6, ease: "power3", overwrite: true })
@@ -525,7 +502,7 @@ function logoHide() {
 	tl.to("#logo i:not(.letter-first)", { xPercent: -50, scale: 0, transformOrigin: "center left", duration: 0.4, stagger: { amount: 0.1 }, ease: "power4.inOut" }, "<")
 }
 
-// MENU — same choreography as the listing page; links scroll here or go to another page //////////////////////
+// MENU — the panel grows from the button; links scroll here or go to another page //////////////////////////////
 function menu(signal) {
 	const navBg = $("#nav-bg"), hamburger = $("#hamburger"), icon = $("#hamburger i"), navigation = $("#navigation"),
 		overlay = $("#pageOverlay"), label = $("#hamburger span span"), links = $$("#navigation a")
@@ -538,8 +515,8 @@ function menu(signal) {
 	tl.to(links, { yPercent: 0, opacity: 1, duration: 0.35, stagger: { amount: 0.1 }, ease: customEase }, "-=.45")
 
 	let open = false
-	// on touch the page stands still while the menu is open (13.11.2026, as in Hvera); with the mouse nothing changes:
-	// there the page keeps its scrollbar, so it does not widen under the menu
+	// on touch the page stands still while the menu is open; with a mouse the page keeps its scrollbar, so it does not
+	// change width under the menu
 	const touch = !!touchScroll
 	const show = () => { open = true; hamburger.classList.add("opened"); tl.restart().timeScale(1); navigation.style.pointerEvents = "auto"; if (touch) holdScroll(true) }
 	const hide = () => { open = false; hamburger.classList.remove("opened"); tl.reverse().timeScale(-2); navigation.style.pointerEvents = "none"; if (touch) holdScroll(false) }
@@ -612,9 +589,9 @@ function boot(p) {
 	// WINDOW CHANGES. After any change of the window's width or height the page is built again, as on a reload, but you
 	// stay where you were and the entrances show their end state instead of playing again (ctx.settling, dur()).
 	// It works on every page with no preparation, as everything is measured from scratch. Phones skip height-only
-	// changes: the address bar resizes the window while you scroll
-	// the place is remembered whenever scrolling stops, in the layout you are looking at: by the time the browser reports
-	// a window change, the CSS has already laid the page out for the new size
+	// changes: the address bar resizes the window while you scroll.
+	// The place is remembered whenever scrolling stops, in the layout you are looking at: by the time the browser reports
+	// a window change, the CSS has already laid the page out for the new size.
 	let lastW = window.innerWidth, lastH = window.innerHeight, resizeTimer = null, back = null, place = null, scrollTimer
 	const remember = () => { if (resizeTimer === null) place = keepPlace() }
 	window.addEventListener("scroll", () => { clearTimeout(scrollTimer); scrollTimer = setTimeout(remember, 120) }, { passive: true })
@@ -628,7 +605,7 @@ function boot(p) {
 			if (w === lastW && (h === lastH || isMobile())) return
 			lastW = w; lastH = h
 			destroy()
-			render() // the page's content is made again too, as on a reload: some of it depends on the window (Studio's values rows)
+			render() // the content is rendered again too: some of it depends on the window (e.g. Studio's values rows)
 			init(true)
 			if (back) settleAt(back)
 			setTimeout(remember, 1600) // the place in the new layout, for the next change

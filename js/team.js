@@ -7,12 +7,12 @@ const N = PEOPLE.length
 const ANY = "Anything"
 const mailto = subject => `mailto:studio@blackpoint.studio?subject=${encodeURIComponent(subject)}`
 const first = p => p.name.split(" ")[0]
-const portrait = p => `img/portraits/${slug(p.name)}.jpg` // stock pictures for now, see img/portraits/CREDITS.md
+const portrait = p => `img/portraits/${slug(p.name)}.jpg` // stock pictures, see img/portraits/CREDITS.md
 const profileUrl = p => `profile.html?p=${slug(p.name)}`
 const TAGS = [...new Set(PEOPLE.flatMap(p => p.focus))]
 	.map(tag => ({ tag, n: PEOPLE.filter(p => p.focus.includes(tag)).length }))
 	.sort((a, b) => b.n - a.n || a.tag.localeCompare(b.tag))
-// THE LAYOUT, from the window's shape and not its width alone (css/team.css, data-mode on .ca; chosen by the user 13.11):
+// THE LAYOUT, from the window's shape and not its width alone (css/team.css, data-mode on .ca):
 //   low   — too little height for a portrait (below 640) in a window wider than it is tall (laptops, phones sideways):
 //           the cards turn sideways, the portrait beside its text, and a whole card fits below the menu
 //   phone — narrower than 600: one column of portraits
@@ -102,9 +102,9 @@ function casting(signal, split) {
 		flow.to(stay.map(i => cards[i]), { opacity: 1, y: 0, duration: 0.22 }, 0)
 		flow.set({}, {}, 0.22)
 	}
-	// PHONES (user 20.11.2026, version 2 without the full-screen layer): six disciplines and a button; the button opens the
-	// whole list in place, pushing the portraits down, and a pick closes it again. The pick stands right after Anything,
-	// marked, so the closed list keeps its length and always shows what is chosen
+	// PHONES: six disciplines and a button; the button opens the whole list in place, pushing the portraits down, and a
+	// pick closes it again. The pick stands right after Anything, marked, so the closed list keeps its length and always
+	// shows what is chosen
 	const ul = $(".ca-tags"), more = $(".ca-more"), lis = [...ul.children], FIRST = 6
 	const phone = () => tmMode() === "phone"
 	let open = false

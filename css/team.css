@@ -13,14 +13,14 @@
 /* THE PAGE: a column that stays and two columns of portraits, the second set lower ================ */
 .ca { display: flex; gap: calc(var(--u-width) * 96); align-items: flex-start; min-height: 100vh; padding: 0 var(--gutter); }
 .ca-side { flex: none; width: max(20rem, calc(var(--u-width) * 416)); height: 100vh; box-sizing: border-box; padding: max(5.5rem, calc(var(--u-width) * 96)) 0 var(--margin); display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-6); }
-.tm .ca-q { margin: 0; min-width: 0; font-family: var(--font-bold); font-variation-settings: var(--fvs-bold); font-size: 6rem; line-height: var(--lh-display); } /* 85% like all display type (was 0.82, 16.11.2026) */
+.tm .ca-q { margin: 0; min-width: 0; font-family: var(--font-bold); font-variation-settings: var(--fvs-bold); font-size: 6rem; line-height: var(--lh-display); } /* 85 %, like all display type */
 .ca-q > span { display: block; width: max-content; }
 .ca-q > span:not(.ca-first):not(.ca-clip) { position: absolute; visibility: hidden; white-space: nowrap; } /* the fit probe */
-.ca-clip { overflow: hidden; padding-top: 0.04em; margin-top: -0.04em; } /* the room for the letters' tops, taken back, so the lines stand 85 % apart (were 89 %, user 26.11.2026; as .hero-title .line on Home) */
+.ca-clip { overflow: hidden; padding-top: 0.04em; margin-top: -0.04em; } /* room for the letters' tops, taken back by the margin, so the lines stay 85 % apart (as .hero-title .line on Home) */
 .ca-word { display: inline-block; white-space: nowrap; will-change: transform; }
 
 /* the portraits: --cols comes from js/team.js where it is not 2 (low windows, phones) */
-.ca-grid { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); gap: max(var(--space-9), calc(var(--u) * 160)) var(--margin); padding: max(5.5rem, calc(var(--u-width) * 96)) 0 max(var(--space-11), calc(var(--u) * 256)); } /* bottom: 160 under the lowest card at 1440 (the right column is 96 lower), as in Figma (user 17.11.2026) */
+.ca-grid { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); gap: max(var(--space-9), calc(var(--u) * 160)) var(--margin); padding: max(5.5rem, calc(var(--u-width) * 96)) 0 max(var(--space-11), calc(var(--u) * 256)); } /* bottom: 160 under the lowest card at 1440 (the right column is 96 lower) */
 /* a card: the portrait and its text (--gap-tight); in the text the name with its line (--space-2), then the bio */
 .ca-card { display: flex; flex-direction: column; gap: var(--gap-tight); min-width: 0; }
 .ca-text { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
@@ -53,8 +53,7 @@
 .ca-tags { columns: 2; column-gap: var(--margin); }
 .ca-tags li { break-inside: avoid; }
 .ca-tags button { padding: var(--space-1) 0; align-items: center; gap: var(--space-3); }
-/* the count: 8 after the name (was 12, the gap of the ring; it drifted between the two columns) and on the name's line, not
-   centred (user 20.11.2026) */
+/* the count: 8 after the name and on the name's baseline, not centred */
 .ca-tags button span, .ca-tags button small { align-self: baseline; }
 .ca-tags button small { margin-left: calc(var(--space-2) - var(--space-3)); }
 .ca-tags button i { display: block; flex: none; box-sizing: border-box; width: 0.625rem; height: 0.625rem; border: 1px solid currentColor; border-radius: 50%; transition: background-color 0.25s; }
@@ -76,16 +75,14 @@
 .ca[data-mode="stack"] .ca-tags { columns: 9rem 2; } /* one column where two would be narrower than the longest discipline (600–680 px) */
 
 /* PHONES: one column of portraits, everything in reading order ==================================== */
-/* phones: six disciplines and a button that opens the rest in place (js/team.js, user 20.11.2026); 8 above and below each
-   item (card 17, was 6) */
+/* phones: six disciplines and a button that opens the rest in place (js/team.js); 8 above and below each item */
 .ca-more { display: none; }
 .ca[data-mode="phone"] .ca-tags button { padding: var(--space-2) 0; }
-/* in rows, not columns: the pick stands to the right of Anything, open or closed (user 21.11.2026) */
+/* in rows, not columns: the pick stands to the right of Anything, open or closed */
 .ca[data-mode="phone"] .ca-tags { overflow: hidden; columns: auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--margin); }
 .ca[data-mode="phone"] .ca-tags:not(.open) .ca-extra { display: none; }
-/* 12 all round the circle, 24 after the words; the words and the count in one line box, centred, so top and bottom match
-   (user 21.11.2026: too tight and uneven) */
-.ca[data-mode="phone"] .ca-more { all: unset; box-sizing: border-box; display: inline-flex; align-self: flex-start; align-items: center; gap: var(--space-3); margin-top: var(--space-2); padding: var(--space-2) var(--space-5) var(--space-2) var(--space-3); /* 8 top and bottom (user 21.11.2026: 12 made it too round) */ border-radius: var(--radius-full); background: var(--panel); color: var(--white); font-family: var(--font-body); font-size: var(--fs-body); font-weight: 500; line-height: var(--lh-text); cursor: pointer; }
+/* 12 all round the circle, 24 after the words; the words and the count in one line box, centred, so top and bottom match */
+.ca[data-mode="phone"] .ca-more { all: unset; box-sizing: border-box; display: inline-flex; align-self: flex-start; align-items: center; gap: var(--space-3); margin-top: var(--space-2); padding: var(--space-2) var(--space-5) var(--space-2) var(--space-3); /* 8 top and bottom */ border-radius: var(--radius-full); background: var(--panel); color: var(--white); font-family: var(--font-body); font-size: var(--fs-body); font-weight: 500; line-height: var(--lh-text); cursor: pointer; }
 .ca[data-mode="phone"] .ca-more em { display: inline-flex; align-items: baseline; gap: var(--space-2); font-style: normal; }
 .ca[data-mode="phone"] .ca-more small { font-size: var(--fs-label); font-weight: 400; opacity: 0.7; }
 .ca[data-mode="phone"] .ca-more b { position: relative; flex: none; width: 2rem; height: 2rem; border-radius: 50%; background: var(--bg); }

@@ -4,8 +4,8 @@
 
 // CONTENT /////////////////////////////////////////////////////////////////////////////////////////////////
 // one per photographer, in the order of the roster: their data live in js/themes.js
-// a project whose cover is not the photographer's photo elsewhere on the site (25.11.2026, the user): Common Ground needs a
-// wide photograph for the open project's 16:10 field; Home, the profile and Team keep Mila's upright photo
+// a cover that differs from the photographer's photo elsewhere on the site: the open project's 16:10 field needs a wide
+// photograph, while Home, the profile and Team keep the upright one
 const COVERS = { "Mila Petrović": "img/work/mila-petrovic-5.jpg" }
 const PROJECTS = theme.roster.map((who, i) => ({ ...theme.profile.projects[i], who, cover: COVERS[who] || imageFor(theme, who) }))
 const N = PROJECTS.length
@@ -14,17 +14,16 @@ const extras = (p, n) => Array.from({ length: 6 }, (_, k) => galleryImage(theme,
 const credits = p => `<dl class="pj-credits"><dt>Photography</dt><dd>${p.who}</dd><dt>Client</dt><dd>${p.client}</dd><dt>Year</dt><dd>${p.year}</dd></dl>`
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v))
-const RADIUS = 6 // radius/m
+const RADIUS = 6 // px, a print's corner (--radius-m)
 let openAt = null // the open project survives a resize or a turn of the phone: init() opens it again, with no entrance
 
 // FROM ONE PROJECT TO THE NEXT. The sheet is opaque, so the two contents never mix
 const NEXT_AFTER = 0.49 // seconds: from here a further move of the wheel already brings the next project
 // The new page comes over this one like a sheet laid on top, from below or above with the scroll. This one hardly moves
-// and is dark before the sheet is halfway, so nothing of it shows (version 1, chosen by the user 13.11)
-// A sheet from above leads with its photographs, which used to fly under the logo and the X (the user, on a phone,
-// 28.11.2026). Now it shows only below the line where its content will stand, as a sheet from below does by itself:
-// its top is empty. Accepted by the user the same day; ?maska=0 shows the old change
-const TOP_MASK = new URLSearchParams(location.search).get("maska") !== "0"
+// and is dark before the sheet is halfway, so nothing of it shows.
+// TOP_MASK: a sheet coming from above would lead with its photographs, which would pass under the logo and the X, so it
+// is clipped to show only below the line where its content will stand (a sheet from below starts empty anyway)
+const TOP_MASK = true
 const contentTop = page => {
 	const top = page.getBoundingClientRect().top
 	return Math.min(...$$(".pv-text, .pv figure", page).map(el => el.getBoundingClientRect().top - top))
@@ -49,13 +48,12 @@ function changePage(out, inn, dir) {
 // THE WALL: prints in rows of different sizes, a caption under each. Upright prints hang no narrower than MIN_TILE,
 // which keeps the rows at the full width of the screen /////////////////////////////////////////////////////////
 const MIN_TILE = 1.33
-// a print that keeps another shape on the wall than its photograph's (25.11.2026): Mila Petrović's cover became a wide
-// photograph (mila-petrovic-5 for the upright -1, COVERS above; only on this page). Her print keeps the shape and place the upright one had,
-// 4:3 (MIN_TILE exactly, so the wall stays as it was), and shows the middle of the photograph
+// a print whose shape on the wall differs from its photograph's: a wide cover (COVERS above) hangs as a 4:3 print
+// (MIN_TILE exactly) showing the middle of the photograph, so the wall's rows keep their balance
 const HANG = { "Mila Petrović": MIN_TILE }
 const hang = (i, asp) => HANG[PROJECTS[i].who] || Math.max(asp, MIN_TILE)
-// the layouts where the photograph has a field of its own, the same for every project (25.11.2026, the user): 16:10, the
-// photograph fills it (css/projects.css). Elsewhere the photograph keeps its whole shape in the room left for it
+// the layouts where the photograph has a field of its own, the same 16:10 for every project, which it fills
+// (css/projects.css). Elsewhere the photograph keeps its whole shape in the room left for it
 const FIELD = ["desk", "low"]
 // the layout from the window's shape, as Studio's How we work: a low window (flat: a phone held sideways, below 500 px
 // of height), an upright tablet, a phone or a desktop. It sets the rows of the wall here and the project page in
@@ -68,7 +66,7 @@ const pjMode = () => {
 }
 const ROWS = { desk: [4, 4, 4], phone: [2, 2, 2, 2, 2, 2], tall: [3, 3, 3, 3], low: [6, 6], flat: [6, 6] }
 function placeTiles(vw, vh, asp) {
-	const top = Math.max(84, vh * 0.125), bottom = Math.max(52, vh * 0.085), side = (pageW() - measure()) / 2, gap = Math.max(8, 8 + 8 * (vw - 375) / 1065) /* 8 at 375, 16 at 1440 (was 1.2% of the width: 10 and 17.3) */, capH = isSmall() ? 20 : 26
+	const top = Math.max(84, vh * 0.125), bottom = Math.max(52, vh * 0.085), side = (pageW() - measure()) / 2, gap = Math.max(8, 8 + 8 * (vw - 375) / 1065) /* 8 at 375, 16 at 1440 */, capH = isSmall() ? 20 : 26
 	const rows = ROWS[pjMode()]
 	const room = vh - top - bottom - rows.length * capH - (rows.length - 1) * gap
 	let n = 0
@@ -85,8 +83,8 @@ function placeTiles(vw, vh, asp) {
 	return out
 }
 
-// LIGHTER PHOTOGRAPHS (13.11.2026): a print on the wall loads a copy only as large as it hangs (pic() in js/site.js), its
-// size worked out from the same layout before the page is made. The larger copy for the open project comes before the
+// RESPONSIVE PHOTOGRAPHS: a print on the wall loads a copy only as large as it hangs (pic() in js/site.js), its size
+// worked out from the same layout before the page is made. The larger copy for the open project comes before the
 // camera moves (open()), and the others follow once the page has loaded (preloadLater())
 const ratio = i => picRatio(PROJECTS[i].cover)
 function thumbs() {
@@ -106,8 +104,8 @@ const pageLayer = (cls = "") => `<div class="pv${cls}">
 </div>`
 function pageHtml() {
 	const src = thumbs()
-	// the prints start unseen (inline, so the entrance's clearProps gives them back): the page is drawn before init() runs
-	// (it waits for the fonts), and with the pictures in the browser's cache the whole wall flashed up and out again (19.11.2026)
+	// the prints start hidden (inline, so the entrance's clearProps removes it): the page is painted before init() runs
+	// (it waits for the fonts), and with the pictures cached the whole wall would flash up and out again
 	return `<div class="pj-pin" data-mode="${pjMode()}">
 		<div class="wl">${PROJECTS.map((p, i) => `
 			<a class="t" href="#" aria-label="${p.title}" style="opacity: 0">
@@ -132,7 +130,7 @@ function wall(signal) {
 		overview = { s: 1, px: vw / 2, py: vh / 2, ox: vw / 2, oy: vh / 2 }
 		const field = FIELD.includes(pin.dataset.mode)
 		// the text is as tall in every project as in the tallest one (--pv-text-h, css/projects.css), so going from one
-		// project to the next moves nothing: not the label on the phone, not the photograph's room, not the small ones (25.11.2026)
+		// project to the next moves nothing: not the label on the phone, not the photograph's room, not the small ones
 		const pt = $(".pv-text", probe)
 		pin.style.removeProperty("--pv-text-h")
 		pt.style.alignSelf = "start"
@@ -200,9 +198,8 @@ function wall(signal) {
 		page.style.setProperty("--pic-h", sizes[i].h + "px")
 		page.style.setProperty("--pic-dy", sizes[i].dy + "px")
 	}
-	// a title stays on one line: one too long for it shrinks just enough, like the other words fitted to the width
-	// (user 21.11.2026: 64 on phones, where "Common Ground" took two lines at 320 and 360)
-	// Phones only: on larger screens a long title keeps 96 and takes two lines, as designed
+	// phones only: a title stays on one line, and one too long for it shrinks just enough; on larger screens a long
+	// title keeps its size and takes two lines
 	const fitTitle = t => {
 		t.style.fontSize = ""
 		if (pin.dataset.mode !== "phone") return
@@ -330,7 +327,7 @@ function wall(signal) {
 	signal.addEventListener("abort", () => { if (tl) tl.kill(); lock(false) })
 
 	// the photographs' own proportions decide the layout. They are known from img/opt/sizes.js, so the prints get their
-	// places at once and nothing moves while they load (13.11.2026; before, the layout waited for the photographs)
+	// places at once and nothing moves while they load
 	const known = PROJECTS.every((p, i) => ratio(i))
 	// a project that was open before the window changed is open again at once: no wall, no camera, no fade
 	if (openAt !== null) {
@@ -339,8 +336,8 @@ function wall(signal) {
 		state.open = 1
 		lock(true)
 	}
-	// the prints stay unseen until they come in, as before. The layout runs at once, in the page's start: laid out a task
-	// later, the prints first stood in a heap and the move counted as a layout shift (CLS 0.32), unseen as they are
+	// the prints stay hidden until they come in. The layout runs at once, in the page's start: laid out a task later, the
+	// prints would first stand in a heap and the move would count as a layout shift (CLS), even though they are hidden
 	let laid = false
 	const place = () => { if (laid) return; laid = true; layout(); gsap.set(tiles, { opacity: 0 }) }
 	if (known) place()

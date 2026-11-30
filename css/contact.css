@@ -1,5 +1,5 @@
 /* ==========================================================================================
-   BLACK POINT — CONTACT. The opening is a short film (cut A of the Contact lab): nature shots,
+   BLACK POINT — CONTACT. The opening is a short film: nature shots,
    the story told in subtitles, chapter cards between. Uses the home tokens (css/home.css).
    ========================================================================================== */
 
@@ -15,7 +15,7 @@
 	font-variation-settings: var(--fvs-black);
 	font-weight: normal;
 	text-transform: uppercase;
-	line-height: var(--lh-display); /* 85% like Write and every display word but the Black cut (user 21.11.2026; was 0.82) */
+	line-height: var(--lh-display);
 }
 
 .film-pin { position: relative; height: 100vh; height: 100svh; overflow: hidden; background: var(--film); }
@@ -24,10 +24,9 @@
 /* contrast: labels and subtitles must read on snow and sky too — a deeper shade top and bottom, full
    white type with a soft shadow, and a darker subtitle box */
 .film-shot::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, var(--film-fade-top), transparent 32%, transparent 52%, var(--film-fade-bottom)); }
-.film-top { position: absolute; z-index: 3; top: var(--space-7); left: calc(var(--gutter) + var(--side)); right: calc(var(--gutter) + var(--side)); /* the film fills the window, its labels keep to the composition (1920, user 24.11.2026) */ display: flex; justify-content: space-between; gap: var(--space-5); }
+.film-top { position: absolute; z-index: 3; top: var(--space-7); left: calc(var(--gutter) + var(--side)); right: calc(var(--gutter) + var(--side)); /* the film fills the window, its labels keep to the composition */ display: flex; justify-content: space-between; gap: var(--space-5); }
 .film-top .caps { color: var(--white); font-variant-numeric: tabular-nums; text-shadow: 0 1px 0.75rem rgba(0, 0, 0, 0.6); }
-/* 128 from the bottom at 1440 × 900 and 375 × 812 (scale, card 19, user 19.11.2026; was 13vh / 15vh = 117 / 121.8); low windows
-   keep 16% of their height, so the line never climbs to the middle of a phone held sideways */
+/* 128 from the bottom; low windows keep 16% of their height, so the line never climbs to the middle of a phone held sideways */
 .film-sub { position: absolute; z-index: 3; left: 50%; bottom: min(var(--space-10), 16svh); width: min(57.5rem, 90vw); margin: 0; text-align: center; transform: translateX(-50%); }
 .film-sub span {
 	padding: 0.08em 0.35em;
@@ -38,12 +37,11 @@
 	font-weight: 500;
 	line-height: 1.55;
 }
-/* the end card is the last chapter (user 19.11.2026, version 2 without the sentence; was "New work" / "Tell us what you are
-   making" in a wider 75/800 cut): "Chapter IV" in the accent like the chapter labels but at text-20, "Write" in the chapters'
-   cut and size, the address at text-32 (the subtitles' size), 16 + 16 under the word */
+/* the end card is the last chapter: "Chapter IV" in the accent like the chapter labels but at text-20, "Write" in the
+   chapters' cut and size, the address at text-32 (the subtitles' size), 16 + 16 under the word */
 .film-end { position: absolute; z-index: 8; inset: 0; display: grid; place-content: center; justify-items: center; gap: var(--space-4); padding: 0 var(--gutter); text-align: center; opacity: 0; visibility: hidden; }
 /* "Chapter IV" follows the word: 20 beside a 144 word at 1440, down to the chapters' 12 when the word shrinks (phones: 48),
-   so the label never outgrows it (user 19.11.2026) */
+   so the label never outgrows it */
 .film-end .caps { color: var(--accent); font-size: clamp(var(--fs-label), calc(var(--fs-display-144-compact) * 20 / 144), 1.25rem); }
 .film-pin .film-end h2 {
 	margin: 0;
@@ -53,10 +51,10 @@
 	line-height: var(--lh-display);
 	letter-spacing: 0;
 }
-.film-end .mail { margin-top: var(--space-4); font-size: var(--fs-text-32); font-weight: 500; line-height: var(--lh-text); border-bottom: 1px solid currentColor; } /* Figma Text/32 Subtitle, as the subtitles */
+.film-end .mail { margin-top: var(--space-4); font-size: var(--fs-text-32); font-weight: 500; line-height: var(--lh-text); border-bottom: 1px solid currentColor; } /* the subtitles' size */
 .film-end .mail:hover { color: var(--accent); }
 
-/* A — chapters: title cards between the shots */
+/* chapters: title cards between the shots */
 .ka-card { position: absolute; z-index: 2; inset: 0; display: grid; place-content: center; justify-items: center; gap: var(--space-4); background: var(--film); opacity: 0; }
 /* the cut of How we work: at width 50 / weight 900 the short chapter words close up */
 .ka-card .display { font-family: var(--font-bold); font-variation-settings: var(--fvs-bold); font-size: var(--fs-display-144-compact); }

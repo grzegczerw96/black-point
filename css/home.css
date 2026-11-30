@@ -1,21 +1,18 @@
 /* ==========================================================================================
-   BLACK POINT — HOME (Figma: "v4 — Desktop pages" → Home, 1440 × 900 frames)
-   Builds on style.css (fonts, grid, nav, logo, listing, motion). Nothing here is a fixed pixel
-   layout: --u is one Figma pixel (the size unit from js/site.js, see css/tokens.css), so a Figma value N is written
+   BLACK POINT — HOME, and the sections every page shares (studios, Get in touch, footer).
+   Builds on style.css and css/tokens.css. Nothing here is a fixed pixel layout: --u is one design
+   pixel (the size unit from js/site.js, see css/tokens.css), so a design value N is written
    calc(var(--u) * N) and scales with the window; positions in the grid use --u-width. Heights of full-screen scenes use vh/svh, type
    uses clamp() so it never gets unreadably small or absurdly large.
    ========================================================================================== */
-
-/* the tokens (colours, grid, text sizes) are in css/tokens.css, with the Figma names */
 
 html { scroll-behavior: auto; }
 body { min-height: 100%; font-family: var(--font-body); }
 #smooth-content.home { opacity: 0; }
 .home section,
 .home footer { position: relative; }
-/* WIDE WINDOWS (user 24.11.2026): every section is the composition, at most 1920 wide, in the middle of the window. The
-   full-screen scenes keep the window's width for their photographs and put their type in the composition (--side, the
-   empty band on each side): Home's opening (the photographers' photographs), Contact's film, the Manifesto (its kept frame) */
+/* WIDE WINDOWS: every section is the composition, at most 1920 wide and centred. The full-screen scenes keep the window's
+   width for their photographs and place their type in the composition (--side): Home's opening, Contact's film, the Manifesto */
 #smooth-content.home section:not(#intro, #story, #manifesto),
 #smooth-content.home > footer { max-width: var(--page-max); margin-inline: auto; }
 .home .lbl,
@@ -29,14 +26,14 @@ body { min-height: 100%; font-family: var(--font-body); }
 
 /* 01 + 02 THE SCENE ===========================================================================
    One 100vh stage, pinned while you scroll. Layers, bottom to top: the photo frame (full-bleed,
-   clipped down to the 560 × 350 Figma frame at rest), the hero type, the photographers list.  */
+   clipped down to a 560 × 350 frame at rest), the hero type, the photographers list.  */
 .h-intro {
 	height: 100vh;
 	height: 100svh;
 	overflow: hidden;
 	isolation: isolate;
-	/* the Figma frame: 560 × 350 at 1440 × 900, centred at 50% / 52.8% — 16:10, never taller than
-	   ~39% of the screen so it cannot swallow the title on short windows */
+	/* the frame: 560 × 350 at 1440 × 900, 16:10, never taller than ~39% of the screen so it cannot swallow the
+	   title on short windows */
 	/* the gap gives way only on low windows (4svh), so 1440 × 900 and 1024 keep their 32 and 24 */
 	--hero-gap: clamp(1rem, min(max(calc(var(--u) * 32), 1.5rem), 4svh), 3rem); /* the same above and below the photo */
 	/* the room the title and photo may fill: the screen less the logo (3.75rem) above and its mirror below, and the
@@ -68,11 +65,10 @@ body { min-height: 100%; font-family: var(--font-body); }
 }
 .frame-in img + img { opacity: 0; }
 .frame-hover { opacity: 0; }
-/* under the names: a darker shade over the whole photo, 75% (user, 13.11.2026, version C; was 55%). The versions not chosen
-   stay to compare on phones: ?tlo=a gradient from the names' side, ?tlo=b blur + 55% (js/home.js) */
+/* under the names: a darker shade over the whole photo, so the white names read on any picture */
 .frame-shade { position: absolute; inset: 0; background: rgba(19, 18, 18, 0.75); opacity: 0; pointer-events: none; }
 
-/* hero type: title top-left, "In mono." bottom-right, lead bottom-left (Figma y 150 / 680 / 682) */
+/* hero type: title top-left, "In mono." bottom-right, lead bottom-left */
 .hero-layer {
 	position: absolute;
 	inset: 0 var(--side);
@@ -84,15 +80,14 @@ body { min-height: 100%; font-family: var(--font-body); }
 .hero-title .hl { display: block; width: max-content; white-space: nowrap; will-change: transform; }
 /* title, photo and "In mono." are one group around the middle of the screen */
 /* the title's line keeps room for descenders under the capitals (0.135 em): it stands that much lower, so the letters are
-   as far above the photo as "In mono." is below it (user, 13.11.2026; measured on the ink: 34 above / 23 below before) */
+   as far above the photo as "In mono." is below it */
 .hero-title .hl:not(.hl-2) { position: absolute; left: var(--gutter); bottom: calc(50% + var(--frame-h) / 2 + var(--hero-gap) - 0.135em); }
 .hero-title .hl-2 { position: absolute; right: var(--gutter); top: calc(50% + var(--frame-h) / 2 + var(--hero-gap)); color: var(--title); }
 /* the mask of the letters' entrance (js/home.js intro, split into lines and chars): the room above the capitals is taken back
-   by the margin, so the title stands exactly where it stood before the mask (24.11.2026) */
+   by the margin, so the mask does not move the title */
 .hero-title .line { padding-top: 0.04em; margin-top: -0.04em; overflow: hidden; }
-/* the lead (user 18.11.2026, from the Figma proposal: two lines, a shorter text): its last line ends on the bottom of
-   "In mono." (the box of that line: its top + its 0.82em line, --mono = the title size from js/home.js fit()),
-   so the lead and the accent word share one bottom edge. Was: the lead's top on "In mono."'s top, a 416 column */
+/* the lead's last line ends on the bottom of "In mono." (that line's top + its 0.82em line height; --mono is the title size
+   from js/home.js fit()), so the lead and the accent word share one bottom edge */
 .hero-lead {
 	position: absolute;
 	left: var(--gutter);
@@ -105,18 +100,17 @@ body { min-height: 100%; font-family: var(--font-body); }
 	line-height: var(--lh-text);
 }
 .hero-lead .line { overflow: hidden; }
-/* no lead where it falls out of proportion (user 18.11.2026): upright windows (the title, photo and "In mono." fill the width
-   and the lead is squeezed into three lines beside "In mono."), and wherever the title is under 5 × the lead (js/home.js fit()) */
+/* no lead where it falls out of proportion: upright windows (the title, photo and "In mono." fill the width and the lead
+   would be squeezed beside "In mono."), and wherever the title is under 5 × the lead (js/home.js fit()) */
 @media (orientation: portrait) {
 	.hero-lead { display: none; }
 }
 .hero-layer[data-lead="off"] .hero-lead { display: none; }
 
-/* list: names from col 17 (Figma x 960), caption bottom-left (Figma y 640) */
+/* list: names from column 17 (x 960 at 1440), caption bottom-left */
 .team-layer { position: absolute; inset: 0 var(--side); z-index: 3; pointer-events: none; }
-/* the same roster type and metrics as the listing page (style.css .directors), owned here so the
-   listing's phone "cards" do not apply — on the home page the list stays a list at every width */
-/* One rule at every window: the side follows the window's shape (upright: left, landscape: on column 9), the list always
+/* the roster keeps its type and metrics at every width: on the home page the list stays a list.
+   One rule at every window: the side follows the window's shape (upright: left, landscape: on column 9), the list always
    starts below the menu, and the size comes from whichever of width and height is tighter, so all twelve names fit and nothing
    jumps where the layout changes. The two formulas meet at a square window (5.2vw = 5.2svh). In landscape windows the list
    always ends on the caption's bottom line (see .team-list a and the landscape block below). */
@@ -129,8 +123,8 @@ body { min-height: 100%; font-family: var(--font-body); }
 @media (orientation: portrait) {
 	.team-list { left: calc(var(--gutter) + 1.5rem); }
 }
-/* landscape windows: the list runs from its top to the caption's bottom line (user 17.11.2026, version B): the names keep their
-   size from the scale and the rows share whatever room is left, as in low windows where the size itself fills the height */
+/* landscape windows: the list runs from its top to the caption's bottom line: the names keep their size from the scale and
+   the rows share whatever room is left, as in low windows where the size itself fills the height */
 @media (orientation: landscape) {
 	.team-list { bottom: 3rem; display: flex; flex-direction: column; }
 	.team-list ul { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
@@ -143,27 +137,25 @@ body { min-height: 100%; font-family: var(--font-body); }
 	overflow: hidden;
 	font-family: var(--font-bold);
 	font-variation-settings: var(--fvs-bold);
-	--roster-lh: calc(var(--lh-display) * 1em); /* 85% like all display type (was 72%, 15.11.2026) */
-	/* the gap above each row grows with the names (user 17.11.2026, version Y; was 0.625rem - 0.0964em, a fixed 10 px that left
-	   phones held sideways with 12 px names): 0.06em is the same 3.8 px at 64, so 1440 × 900 does not change */
+	--roster-lh: calc(var(--lh-display) * 1em); /* 85 %, like all display type */
+	/* the gap above each row grows with the names: 0.06em is 3.8 px at 64 px */
 	--roster-pad: 0.06em;
-	/* 64 at 1440 × 900 (scale, decision 17.11.2026; was 54 = 6svh), growing with the size unit; still never more than the
-	   room on the screen allows. Floor 12 */
-	/* the list never ends lower than the caption's bottom line (a rule for this list only, user 17.11.2026): it starts at the list's
-	   top (clamp(7rem, 16svh, 8rem)), the caption ends 3rem above the window's bottom, and twelve rows are 12 × 0.91em = 10.92em */
+	/* 64 at 1440 × 900, growing with the size unit, never more than the room on the screen allows; at least 12.
+	   The list never ends lower than the caption's bottom line: it starts at clamp(7rem, 16svh, 8rem), the caption ends
+	   3rem above the window's bottom, and twelve rows are 12 × 0.91em = 10.92em */
 	font-size: max(0.75rem, min(calc(var(--vw) * 5.2), calc(var(--u) * 64), calc((100svh - clamp(7rem, 16svh, 8rem) - 3rem) / 10.92), 5.5rem));
 	line-height: var(--roster-lh);
 	text-transform: uppercase;
 	white-space: nowrap;
 	color: var(--white);
-	/* no colour fade (24.11.2026): the name on stage folds its own letters away under the accent ones (js/home.js show), and the
-	   one it leaves unfolds already dimmed, as in the original; a fade showed it white for a moment */
+	/* no colour transition: the name on stage folds its own letters away under the accent ones (js/home.js show()), and the
+	   one it leaves unfolds already dimmed; a fade would show it white for a moment */
 	transition: none;
 }
-/* upright windows: 40 at 375 wide (10.67vw, was 9.6vw: a little larger, user 13.11.2026). The height decides by the room
-   the list has, centred on phones, between the menu and the caption (--list-room: 12 rows are 9.04em + 7.5rem tall at line-height 0.85, and 15rem
-   more is twice the caption with a group gap above it; the caption is lower than the menu, so it decides). Up to 52 px that
-   room may be used even where 5.2svh is less (phones, the address bar showing); above it tablets keep 5.2svh as before.
+/* upright windows: 40 at 375 wide (10.67vw). The height decides by the room the list has, centred on phones, between the
+   menu and the caption (--list-room: 12 rows are 9.04em + 7.5rem tall at line-height 0.85, and 15rem more is twice the
+   caption with a group gap above it; the caption is lower than the menu, so it decides). Up to 52 px that room may be used
+   even where 5.2svh is less (phones with the address bar showing); above it tablets keep 5.2svh.
    One rule for every upright window, so nothing jumps at 768/769 */
 @media (orientation: portrait) {
 	.team-list a {
@@ -194,9 +186,8 @@ body { min-height: 100%; font-family: var(--font-body); }
 	transform: translateX(-100%);
 }
 .team-list .track i { display: block; width: 0.625rem; height: 0.625rem; border-radius: 50%; background: var(--accent); transform: scale(0); }
-/* the caption (user, 13.11.2026, from the phone sketch in Figma, on every window): no "01 / 12 — name" label any more; the project
-   with a dot, then the link 8 under it — one group. The dot has its own column, as the list's dot (.track: 1.5rem on phones), so
-   on phones the project stands on the names' edge; the link starts at the dot's edge (the sketch) */
+/* the caption: the project with a dot, then the link 8 under it, one group. The dot has its own column, as the list's dot
+   (.track: 1.5rem on phones), so on phones the project stands on the names' edge; the link starts at the dot's edge */
 .team-cap {
 	position: absolute;
 	left: var(--gutter);
@@ -204,7 +195,7 @@ body { min-height: 100%; font-family: var(--font-body); }
 	display: flex;
 	flex-direction: column;
 	align-items: flex-start;
-	gap: var(--space-2); /* the sketch: about 6 */
+	gap: var(--space-2);
 	pointer-events: auto;
 }
 .team-cap p { margin: 0; overflow: hidden; }
@@ -236,8 +227,8 @@ body { min-height: 100%; font-family: var(--font-body); }
 .team-list { visibility: hidden; }
 
 /* 03 TWO STUDIOS =============================================================================
-   Figma "03 Studios": layout/margin all round, layout/gap-1 under the header (30 + 80 + 30),
-   both cities in one frame with radius/m so the photos never touch the list photo above. */
+   The margin all round, the header's room above, both cities in one frame with --radius-m so the
+   photos never touch the list photo above. */
 .h-studios {
 	height: 100vh;
 	height: 100svh;
@@ -259,7 +250,7 @@ body { min-height: 100%; font-family: var(--font-body); }
 	background: var(--panel);
 	transition: flex-grow 0.9s var(--ease-out-quint);
 }
-.city figure { position: absolute; inset: 0; margin: 0; container-type: size; } /* cqw for the deer's place in its frame (js/site.js) */
+.city figure { position: absolute; inset: 0; margin: 0; container-type: size; } /* cqw for the Lisbon picture's position (js/site.js) */
 .city img {
 	width: 100%;
 	height: 100%;
@@ -281,7 +272,7 @@ body { min-height: 100%; font-family: var(--font-body); }
 	bottom: var(--margin);
 	display: flex;
 	flex-direction: column;
-	gap: var(--space-2); /* name, then its details: 8 (scale, card 09, user 19.11.2026, as in Figma; was 0.07em = 10.08 / 6.3) */
+	gap: var(--space-2); /* name, then its details */
 }
 .city h2 {
 	margin: 0;
@@ -306,7 +297,7 @@ body { min-height: 100%; font-family: var(--font-body); }
 }
 @keyframes slideUp { from { transform: translateY(105%); } to { transform: translateY(0); } }
 
-/* 04 GET IN TOUCH + FOOTER (Figma 1440 × 760) ================================================== */
+/* 04 GET IN TOUCH + FOOTER (760 high at 1440) ================================================ */
 .h-contact {
 	display: flex;
 	flex-direction: column;
@@ -390,16 +381,16 @@ body { min-height: 100%; font-family: var(--font-body); }
 
 /* ≤1024 ======================================================================================= */
 @media only screen and (max-width: 1024px) {
-	.contact-grid { grid-template-columns: 1fr 1fr; row-gap: var(--space-7); } /* 48 between the rows of blocks (scale, card 11, user 18.11.2026; was 2.5em = 40) */
+	.contact-grid { grid-template-columns: 1fr 1fr; row-gap: var(--space-7); } /* 48 between the rows of blocks */
 	.contact-grid > div.right { align-items: flex-start; text-align: left; }
 }
 
 /* ≤768 — phones: the same scene, stacked for a tall screen ======================================= */
 @media only screen and (max-width: 768px) {
 	.h-intro { --frame-w: min(83.33vw, 28rem, calc(var(--fit-h) * 0.937)); }
-	.h-intro > .hero-layer { padding: 7.5rem var(--gutter) 2.5rem; } /* beats style.css ".directors > div" */
+	.h-intro > .hero-layer { padding: 7.5rem var(--gutter) 2.5rem; }
 	.h-intro > .team-layer { padding: 0; }
-	/* no lead on phones (user, 13.11.2026): the title, photo and "In mono." stand alone, one group in the middle of the screen */
+	/* no lead on phones: the title, photo and "In mono." stand alone, one group in the middle of the screen */
 	.hero-lead { display: none; }
 
 	.h-studios { height: auto; }
@@ -413,25 +404,21 @@ body { min-height: 100%; font-family: var(--font-body); }
 	.foot-bar { flex-direction: column; gap: 0.5rem; }
 }
 /* phones held upright: the names stand in the middle of the room between the menu and the caption, as far from the menu's
-   bottom as from the caption's top (user, 13.11.2026) */
+   bottom as from the caption's top */
 @media only screen and (max-width: 768px) and (orientation: portrait) {
 	.team-list {
 		--menu-bottom: calc(var(--header-inset) + var(--size-menu-h));
 		--cap-top: calc(100% - 3rem - var(--fs-label) * 1.5 - var(--space-2) - var(--fs-body) * var(--lh-text));
 		top: calc((var(--menu-bottom) + var(--cap-top)) / 2);
-		transform: translateY(calc(-50% + 0.125rem)); /* measured on the letters: the names' ink sits 2 px high in their box */
+		transform: translateY(calc(-50% + 0.125rem)); /* the names' ink sits 2 px high in their box */
 	}
 }
-@media only screen and (max-width: 768px) {
-	[data-tlo="a"] .frame-shade { background: linear-gradient(to right, rgba(19, 18, 18, 0.85), rgba(19, 18, 18, 0.72) 70%, rgba(19, 18, 18, 0.45)); }
-	[data-tlo="b"] .frame-shade { background: rgba(19, 18, 18, 0.55); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
-}
-/* phones held sideways: the project under the list one step lower on the scale, 14 (user 17.11.2026, version A): at 16 it took
-   almost half of a 568 × 320 screen and stood larger than the names; the link stays 12 */
+/* phones held sideways: the project under the list one step lower on the scale (14), so it stays smaller than the names
+   on a 568 × 320 screen; the link stays 12 */
 @media only screen and (max-height: 500px) and (orientation: landscape) {
 	.cap-work { font-size: 0.875rem; }
 }
-/* phones, also held sideways: only the copyright and the concept note (user, 13.11.2026) */
+/* phones, also held sideways: only the copyright and the concept note */
 @media only screen and (max-width: 768px), only screen and (max-height: 500px) and (orientation: landscape) {
 	.foot-bar .foot-mono, .foot-bar .to-top { display: none; }
 }
