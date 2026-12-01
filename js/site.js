@@ -4,7 +4,6 @@
 gsap.registerPlugin(ScrollTrigger, ScrollSmoother, SplitText, CustomEase)
 gsap.config({ nullTargetWarn: false })
 
-const theme = themes.find(t => t.id === "blackpoint")
 const customEase = CustomEase.create("custom", "M0,0 C0.25,0 0.288,-0.004 0.404,0.112 0.54,0.248 0.487,0.707 0.594,0.882 0.65,0.974 0.698,1 1,1 ")
 const isMobile = () => /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || matchMedia("(hover: none) and (pointer: coarse)").matches
 const isDesktop = () => !isMobile() && window.innerWidth > 1024
